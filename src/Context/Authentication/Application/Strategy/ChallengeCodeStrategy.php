@@ -20,13 +20,12 @@ use Webify\User\Context\Authentication\Domain\ValueObject\{ChallengeCode, Challe
 use Webify\User\Domain\ValueObject\UserId;
 
 /**
- * ChallengeCodeStrategy handles challenge code authentication flow that sent via email or any other channels.
+ * Signs a person in with a short code, sent by email or any other channel.
+ *
+ * The person types the code back in, and the challenge-based service checks it.
  */
 final readonly class ChallengeCodeStrategy implements StrategyInterface
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private IssueChallenge $issueChallenge,
 		private ChallengeSecretDeliveryInterface $delivery,
@@ -62,7 +61,7 @@ final readonly class ChallengeCodeStrategy implements StrategyInterface
 		/** @var ChallengeCode $challengeCode */
 		$challengeCode = $challenge->getSecret();
 
-		// Deliver the challenge code to the user
+		// Send the code to the person.
 		$this->delivery->deliver($userId, $type->value, $challengeCode->toNative());
 	}
 }

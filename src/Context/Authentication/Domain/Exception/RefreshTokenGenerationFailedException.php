@@ -19,12 +19,13 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Exception thrown when a refresh token generation fails.
+ * Thrown when the token used to extend a session could not be created.
  */
 final class RefreshTokenGenerationFailedException extends RuntimeException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -38,9 +39,6 @@ final class RefreshTokenGenerationFailedException extends RuntimeException imple
 		parent::__construct($message, 0, $previous);
 	}
 
-	/**
-	 * Factory method to initiate this with a default message.
-	 */
 	public static function create(Throwable $throwable): RefreshTokenGenerationFailedException
 	{
 		return new self(

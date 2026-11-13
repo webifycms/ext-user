@@ -14,13 +14,15 @@ declare(strict_types=1);
 namespace Webify\User\Context\Authentication\Infrastructure\Container;
 
 use Webify\Base\Domain\Contract\Authentication\Service\StrategyRegisterInterface;
-use Webify\Base\Infrastructure\Contract\DefinitionsInterface;
+use Webify\Base\Infrastructure\Contract\Container\DefinitionsInterface;
 use Webify\User\Context\Authentication\Infrastructure\Service\StrategyRegister;
 
 use function DI\create;
 
 /**
- * Description.
+ * Tells the container which class to use for each service the authentication part needs.
+ *
+ * Here it points the register of sign-in methods at the class that keeps the list.
  */
 final readonly class ServiceDefinitions implements DefinitionsInterface
 {

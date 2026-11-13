@@ -18,8 +18,17 @@ use PHPUnit\Framework\TestCase;
 use Webify\Base\Domain\ValueObject\DateTime;
 use Webify\User\Context\Authentication\Domain\Entity\Challenge;
 use Webify\User\Context\Authentication\Domain\Event\{ChallengeFailed, ChallengeVerified};
-use Webify\User\Context\Authentication\Domain\Exception\{ChallengeVerificationFailedException, InvalidChallengeSecretException};
-use Webify\User\Context\Authentication\Domain\ValueObject\{ChallengeCode, ChallengeId, ChallengeStatus, ChallengeToken, ChallengeType};
+use Webify\User\Context\Authentication\Domain\Exception\{
+	ChallengeVerificationFailedException,
+	InvalidChallengeSecretException,
+};
+use Webify\User\Context\Authentication\Domain\ValueObject\{
+	ChallengeCode,
+	ChallengeId,
+	ChallengeStatus,
+	ChallengeToken,
+	ChallengeType,
+};
 use Webify\User\Domain\ValueObject\UserId;
 
 /**

@@ -16,18 +16,21 @@ namespace Webify\User\Context\Identity\Domain\ValueObject;
 use Webify\User\Context\Identity\Domain\Exception\InvalidDisplayNameException;
 
 /**
- * DisplayName value object represents the display name of a user.
+ * The name a user is shown by, such as "Jane Doe".
+ *
+ * This is the name that appears in places where the email address would be awkward or too
+ * long to read. It has to be between 3 and 255 characters long.
  */
 final readonly class DisplayName
 {
 	/**
-	 * Allowed length.
+	 * The shortest and longest a display name may be.
 	 */
 	private const int MIN_LENGTH = 3;
 	private const int MAX_LENGTH = 255;
 
 	/**
-	 * Private constructor enforces the use of the factory method.
+	 * Only `fromString()` builds this, so every name is checked before it is accepted.
 	 *
 	 * @param string $value the display name value to be associated with the instance
 	 *
@@ -40,44 +43,28 @@ final readonly class DisplayName
 		}
 	}
 
-	/**
-	 * Returns the string representation of the object.
-	 */
 	public function __toString(): string
 	{
 		return $this->value;
 	}
 
-	/**
-	 * Creates an instance of the class from the given string.
-	 */
 	public static function fromString(string $value): self
 	{
 		return new self(trim($value));
 	}
 
-	/**
-	 * Converts the object to its native string representation.
-	 */
 	public function toNative(): string
 	{
 		return $this->value;
 	}
 
-	/**
-	 * Determines if the current object is equal to the specified object.
-	 *
-	 * @param self $other the object to compare with the current object
-	 *
-	 * @return bool true if the objects are equal, false otherwise
-	 */
 	public function equals(self $other): bool
 	{
 		return $this->toNative() === $other->toNative();
 	}
 
 	/**
-	 * Determines if the current object state is valid.
+	 * Decides whether the name may be used.
 	 *
 	 * @return bool true if valid, false otherwise
 	 */

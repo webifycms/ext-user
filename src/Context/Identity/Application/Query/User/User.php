@@ -14,13 +14,14 @@ declare(strict_types=1);
 namespace Webify\User\Context\Identity\Application\Query\User;
 
 /**
- * User read model.
+ * A plain summary of a user account, made for reading rather than for changing.
+ *
+ * It holds only what a list or a profile page needs, and it cannot be altered once it has
+ * been made.
  */
 final readonly class User
 {
 	/**
-	 * Constructor method to initialize the object with the provided parameters.
-	 *
 	 * @param string $id          unique identifier for the object
 	 * @param string $email       email address associated with the object
 	 * @param string $displayName display name for the object

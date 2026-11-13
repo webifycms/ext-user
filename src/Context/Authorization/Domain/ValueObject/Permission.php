@@ -17,17 +17,21 @@ use JsonSerializable;
 use Webify\User\Context\Authorization\Domain\Exception\PermissionValidationException;
 
 /**
- * Permission value object - Represent the atomic unit of access
- * — "action X is allowed on resource type Y". A Permission is immutable and has no identity of its own;
- * two permissions with the same action and resource are equal.
- * It supports a wildcard character (*) on both fields so that roles like Super Admin
- * can be expressed as a single Permission("*", "*") rather than an exhaustive matrix.
- * The wildcard logic must live inside this value object, so it is never reimplemented across the codebase.
+ * One thing that is allowed, such as "edit articles" or "read the list of users".
+ *
+ * A permission is written as three parts: the area it belongs to, the action, and the thing
+ * being acted on. For example `post` / `edit` / `article`.
+ *
+ * Any part may be a star, which means "any". A role holding `*` / `*` / `*` therefore allows
+ * everything, and one holding `post` / `*` / `*` allows anything at all to do with posts. The
+ * star is worked out here rather than by each caller, so every part of the site reads it the
+ * same way.
  */
 final readonly class Permission implements JsonSerializable
 {
 	/**
-	 * Constructs a new instance of the class.
+	 * Only the factory methods below build this, so a permission always arrives with all
+	 * three parts filled in.
 	 *
 	 * @param string $scope    the scope of the permission, e.g., "post", "user"
 	 * @param string $action   the action to be performed
@@ -45,9 +49,6 @@ final readonly class Permission implements JsonSerializable
 		}
 	}
 
-	/**
-	 * Returns a string representation of the Permission object.
-	 */
 	public function __toString(): string
 	{
 		return 'scope: ' . $this->scope
@@ -56,9 +57,9 @@ final readonly class Permission implements JsonSerializable
 	}
 
 	/**
-	 * Checks if the permission matches the provided scope, action, and resource.
-	 * A permission matches if the scope, action, and resource are equal to the provided values,
-	 * or if the provided values are wildcards.
+	 * Reports whether this permission covers the given area, action and thing.
+	 *
+	 * A star in any part of the permission covers every value for that part.
 	 */
 	public function matches(string $scope, string $action, string $resource): bool
 	{
@@ -69,8 +70,6 @@ final readonly class Permission implements JsonSerializable
 	}
 
 	/**
-	 * Converts the current object state into a native array representation.
-	 *
 	 * @return array{
 	 *     scope: string,
 	 *     action: string,
@@ -87,8 +86,6 @@ final readonly class Permission implements JsonSerializable
 	}
 
 	/**
-	 * Converts the current object into a JSON-serializable format.
-	 *
 	 * @return array{
 	 *      scope: string,
 	 *      action: string,
@@ -100,17 +97,12 @@ final readonly class Permission implements JsonSerializable
 		return $this->toNative();
 	}
 
-	/**
-	 * Checks if the current object is equal to another Permission object.
-	 */
 	public function equals(self $other): bool
 	{
 		return $this->toNative() === $other->toNative();
 	}
 
 	/**
-	 * Creates a new instance of the class from a native array structure.
-	 *
 	 * @param array{
 	 *     scope: string,
 	 *     action: string,
@@ -125,7 +117,7 @@ final readonly class Permission implements JsonSerializable
 	}
 
 	/**
-	 * Creates a new instance with wildcard values.
+	 * Creates a permission that covers everything.
 	 *
 	 * @return self a new instance with wildcard configuration
 	 */
@@ -135,7 +127,7 @@ final readonly class Permission implements JsonSerializable
 	}
 
 	/**
-	 * Creates a new instance with wildcard values for a specific scope.
+	 * Creates a permission that covers anything at all within one area.
 	 *
 	 * @param string $scope the scope for which to create the wildcard permission
 	 *
@@ -147,7 +139,7 @@ final readonly class Permission implements JsonSerializable
 	}
 
 	/**
-	 * Checks whether the action and resource are valid.
+	 * Checks that all three parts of the permission are filled in.
 	 *
 	 * @return bool true if both action and resource are non-empty, false otherwise
 	 */

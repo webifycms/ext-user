@@ -16,12 +16,15 @@ namespace Webify\User\Context\Authentication\Domain\Service;
 use Webify\User\Domain\ValueObject\UserId;
 
 /**
- * The service defines the contract for delivering the authentication challenge secret.
+ * How a challenge secret reaches the person it was meant for.
+ *
+ * The code that sends it lives elsewhere, so the same sign-in flow can work over email, over
+ * text message, or through any other channel the site wants to offer.
  */
 interface ChallengeSecretDeliveryInterface
 {
 	/**
-	 * Delivers the authentication challenge secret to the user's email address.
+	 * Sends the secret to the person.
 	 *
 	 * @param UserId $userId          the user identifier
 	 * @param string $challengeType   the authentication challenge type

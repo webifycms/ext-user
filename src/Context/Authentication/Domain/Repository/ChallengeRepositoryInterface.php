@@ -19,36 +19,40 @@ use Webify\User\Context\Authentication\Domain\ValueObject\ChallengeId;
 use Webify\User\Domain\ValueObject\UserId;
 
 /**
- * ChallengeRepositoryInterface defines the contract for an authentication challenge repository.
+ * Where authentication challenges are kept and looked up.
+ *
+ * The part of the code that owns challenges says what it needs done with them; the part
+ * that actually stores them lives elsewhere and only has to follow this contract.
  */
 interface ChallengeRepositoryInterface
 {
 	/**
-	 * Get an authentication challenge by its ID.
+	 * Finds the challenge with this id.
 	 *
 	 * @throws ChallengeNotFoundException if the challenge with the given ID is not found
 	 */
 	public function getById(ChallengeId $id): Challenge;
 
 	/**
-	 * Get an authentication challenge by its user ID.
+	 * Finds the challenge that is waiting for this user.
 	 *
 	 * @throws ChallengeNotFoundException if the challenge with the given user ID is not found
 	 */
 	public function getByUser(UserId $userId): Challenge;
 
 	/**
-	 * Persists the given authentication challenge object to the data store.
+	 * Saves the challenge so that it can be found again later.
 	 */
 	public function persist(Challenge $challenge): void;
 
 	/**
-	 * Removes the specified authentication challenge from the data store.
+	 * Removes the challenge.
 	 */
 	public function delete(Challenge $challenge): void;
 
 	/**
-	 * Removes all stale authentication challenges (expired and verified) for the specified user.
+	 * Removes the challenges of this user that have run out of time or have already been used,
+	 * so that they do not pile up.
 	 */
 	public function deleteStale(UserId $userId): void;
 }

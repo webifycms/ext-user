@@ -18,12 +18,13 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Thrown when the authentication strategy is not found in the registry.
+ * Thrown when a sign-in method is asked for by a name that is not in the register.
  */
 final class StrategyNotFoundException extends RuntimeException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +36,6 @@ final class StrategyNotFoundException extends RuntimeException implements Transl
 		parent::__construct($message);
 	}
 
-	/**
-	 * Factory method to initiate this for a given identifier.
-	 */
 	public static function forIdentifier(string $identifier): StrategyNotFoundException
 	{
 		return new self(

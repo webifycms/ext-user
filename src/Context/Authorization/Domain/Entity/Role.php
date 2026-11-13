@@ -21,17 +21,21 @@ use Webify\User\Context\Authorization\Domain\Exception\SystemRoleModificationExc
 use Webify\User\Context\Authorization\Domain\ValueObject\{Permission, RoleId, RoleName, RoleSlug};
 
 /**
- * Role aggregate root.
+ * A named bundle of permissions that can be given to people.
  *
- * Represent a named bundle of permissions that can be assigned to subjects.
- * The Role encapsulates the permission-matching logic so that no caller ever
- * iterates over permissions directly; they ask the role whether it permits something.
- * Roles support a built-in flag to mark system roles (e.g. Super Admin) as non-deletable by application code.
+ * The role holds the list of things it allows, and it is the role itself that decides
+ * whether one of them applies. That way no caller has to walk the list and compare the
+ * entries itself — it simply asks the role whether it permits the action.
+ *
+ * A role can be marked as a system role. Those are the roles the application itself relies
+ * on, such as Super Admin, and they cannot be changed afterwards, because breaking them
+ * would break the application.
  */
 final class Role extends AggregateRoot
 {
 	/**
-	 * Private constructor enforces the use of the factory method.
+	 * Only `create()` builds a role, so a role always starts out with a valid name, slug and
+	 * permission list.
 	 */
 	private function __construct(
 		private readonly RoleId $id,
@@ -41,48 +45,36 @@ final class Role extends AggregateRoot
 		private bool $isSystemRole
 	) {}
 
-	/**
-	 * Get the ID.
-	 */
 	public function getId(): RoleId
 	{
 		return $this->id;
 	}
 
-	/**
-	 * Get the name.
-	 */
 	public function getName(): RoleName
 	{
 		return $this->name;
 	}
 
-	/**
-	 * Get the slug.
-	 */
 	public function getSlug(): RoleSlug
 	{
 		return $this->slug;
 	}
 
-	/**
-	 * Get the permissions.
-	 */
 	public function getPermissions(): PermissionCollection
 	{
 		return $this->permissions;
 	}
 
-	/**
-	 * Check if the role is a system role.
-	 */
 	public function isSystemRole(): bool
 	{
 		return $this->isSystemRole;
 	}
 
 	/**
-	 * Grant permission to the role.
+	 * Adds a permission to the role, so the role now allows it.
+	 *
+	 * System roles are refused here, because the application depends on exactly what they
+	 * allow.
 	 */
 	public function grant(Permission $permission): void
 	{
@@ -102,7 +94,10 @@ final class Role extends AggregateRoot
 	}
 
 	/**
-	 * Revoke permission from the role.
+	 * Takes a permission away from the role, so the role no longer allows it.
+	 *
+	 * System roles are refused here, because the application depends on exactly what they
+	 * allow.
 	 */
 	public function revoke(Permission $permission): void
 	{
@@ -124,7 +119,10 @@ final class Role extends AggregateRoot
 	}
 
 	/**
-	 * Check if the role allows a permission.
+	 * Reports whether the role allows this action on this kind of resource.
+	 *
+	 * A permission written with a star matches anything in that place, so a role holding
+	 * "everything" answers yes for every scope, action and resource.
 	 */
 	public function allows(string $scope, string $action, string $resource): bool
 	{
@@ -138,7 +136,7 @@ final class Role extends AggregateRoot
 	}
 
 	/**
-	 * Factory method to create a new role.
+	 * Creates a new role and records that it was created.
 	 */
 	public static function create(
 		RoleId $id,
@@ -167,7 +165,7 @@ final class Role extends AggregateRoot
 	}
 
 	/**
-	 * Guards against modifying a system role.
+	 * Stops the change when the role is one the application depends on.
 	 *
 	 * @throws SystemRoleModificationException if the role is a system role
 	 */

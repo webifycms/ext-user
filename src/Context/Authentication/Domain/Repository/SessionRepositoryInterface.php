@@ -15,46 +15,55 @@ namespace Webify\User\Context\Authentication\Domain\Repository;
 
 use Webify\User\Context\Authentication\Domain\Entity\Session;
 use Webify\User\Context\Authentication\Domain\Exception\SessionNotFoundException;
-use Webify\User\Context\Authentication\Domain\ValueObject\{AccessToken, ChallengeSecretInterface, RefreshToken, SessionId};
+use Webify\User\Context\Authentication\Domain\ValueObject\{
+	AccessToken,
+	ChallengeSecretInterface,
+	RefreshToken,
+	SessionId,
+};
 
 /**
- * SessionRepositoryInterface defines the contract for the session repository.
+ * Where sessions are kept and looked up.
+ *
+ * The part of the code that owns sessions says what it needs done with them; the part that
+ * actually stores them lives elsewhere and only has to follow this contract.
  */
 interface SessionRepositoryInterface
 {
 	/**
-	 * Get a session by its ID.
+	 * Finds the session with this id.
 	 *
 	 * @throws SessionNotFoundException if the session with the given ID is not found
 	 */
 	public function getById(SessionId $id): Session;
 
 	/**
-	 * Get a session by access token.
+	 * Finds the session that this access token belongs to.
 	 *
 	 * @throws SessionNotFoundException if the session with the given access token is not found
 	 */
 	public function getByAccessToken(AccessToken $accessToken): Session;
 
 	/**
-	 * Get a session by refresh token.
+	 * Finds the session that this refresh token belongs to.
 	 *
 	 * @throws SessionNotFoundException if the session with the given refresh token is not found
 	 */
 	public function getByRefreshToken(RefreshToken $refreshToken): Session;
 
 	/**
-	 * Persists the given Session object to the data store.
+	 * Saves the session so that it can be found again later.
 	 */
 	public function persist(Session $session): void;
 
 	/**
-	 * Deletes the specified Session.
+	 * Removes the session.
 	 */
 	public function delete(Session $session): void;
 
 	/**
-	 * Removes all stale sessions (expired and revoked) for the specified user.
+	 * Removes the sessions of this user that have run out of time or have been ended, so that
+	 * they do not pile up.
 	 */
 	public function deleteStale(ChallengeSecretInterface $userId): void;
 }

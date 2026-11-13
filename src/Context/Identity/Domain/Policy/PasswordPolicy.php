@@ -14,14 +14,17 @@ declare(strict_types=1);
 namespace Webify\User\Context\Identity\Domain\Policy;
 
 /**
- * Represents a password policy that validates passwords against specific criteria.
- * This class defines rules such as minimum and maximum length, inclusion of uppercase
- * and lowercase letters, digits, and special characters.
+ * The rules a password has to meet before it is accepted.
+ *
+ * The rules cover how long the password may be and how many uppercase letters, lowercase
+ * letters, digits and symbols it has to contain. Each rule can be set when the policy is
+ * created, so how strong a password has to be can be decided without changing the code that
+ * checks it.
  */
 final readonly class PasswordPolicy
 {
 	/**
-	 * The constructor.
+	 * The rules to apply. The numbers given here decide how strong a password has to be.
 	 *
 	 * @param int $minimumLength         minimal length of the password
 	 * @param int $maximumLength         maximum length of the password
@@ -40,7 +43,9 @@ final readonly class PasswordPolicy
 	) {}
 
 	/**
-	 * Checks if the given length satisfies the minimum required length.
+	 * Checks whether a password of this length is long enough.
+	 *
+	 * How long is enough is decided by the policy.
 	 *
 	 * @param int $length the length to be checked
 	 *
@@ -52,7 +57,9 @@ final readonly class PasswordPolicy
 	}
 
 	/**
-	 * Checks if the given length satisfies the maximum length constraint.
+	 * Checks whether a password of this length is not too long.
+	 *
+	 * How long is too long is decided by the policy.
 	 *
 	 * @param int $length the length to be validated against the maximum allowed value
 	 *
@@ -64,7 +71,9 @@ final readonly class PasswordPolicy
 	}
 
 	/**
-	 * Checks if the given password contains at least one uppercase letter.
+	 * Checks whether the password has enough uppercase letters.
+	 *
+	 * How many are enough is decided by the policy.
 	 *
 	 * @param string $password the password to be validated for an uppercase letter
 	 *
@@ -76,7 +85,9 @@ final readonly class PasswordPolicy
 	}
 
 	/**
-	 * Determines if the given password contains at least one lowercase letter.
+	 * Checks whether the password has enough lowercase letters.
+	 *
+	 * How many are enough is decided by the policy.
 	 *
 	 * @param string $password the password to check for the presence of lowercase letters
 	 *
@@ -88,7 +99,9 @@ final readonly class PasswordPolicy
 	}
 
 	/**
-	 * Determines if the given password contains at least one digit.
+	 * Checks whether the password has enough digits.
+	 *
+	 * How many are enough is decided by the policy.
 	 *
 	 * @param string $password the password to be checked for the presence of a digit
 	 *
@@ -100,7 +113,9 @@ final readonly class PasswordPolicy
 	}
 
 	/**
-	 * Checks if the given password contains at least one special character.
+	 * Checks whether the password has enough symbols.
+	 *
+	 * How many are enough is decided by the policy.
 	 *
 	 * @param string $password the password to evaluate
 	 *

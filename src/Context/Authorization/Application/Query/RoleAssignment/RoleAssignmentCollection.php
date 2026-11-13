@@ -16,7 +16,7 @@ namespace Webify\User\Context\Authorization\Application\Query\RoleAssignment;
 use Webify\Base\Contract\Collection\Collection;
 
 /**
- * Collection class for RoleAssignment read model.
+ * A list of role assignment read models.
  *
  * @extends Collection<RoleAssignment>
  */

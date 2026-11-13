@@ -18,19 +18,19 @@ use Webify\User\Context\Authorization\Domain\Repository\RoleRepositoryInterface;
 use Webify\User\Context\Authorization\Domain\ValueObject\RoleSlug;
 
 /**
- * Guard class prevents against the creation of a role with a slug that already exists.
+ * Stops a role being created with a slug that is already taken.
  */
 final readonly class RoleAlreadyExists
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private RoleRepositoryInterface $repository
 	) {}
 
 	/**
-	 * Guards against the creation of a role with a slug that already exists.
+	 * Checks that no role already uses this slug.
+	 *
+	 * Without this check a second role could be created under the same short name, and
+	 * there would be no way to tell which one was meant.
 	 *
 	 * @param RoleSlug $slug the slug of the role being checked
 	 *

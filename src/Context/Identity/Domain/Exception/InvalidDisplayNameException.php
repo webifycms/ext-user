@@ -18,12 +18,14 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Throws when an invalid user display name value is encountered.
+ * Thrown when a display name is empty, or is shorter or longer than it is allowed
+ * to be.
  */
 final class InvalidDisplayNameException extends InvalidArgumentException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +37,6 @@ final class InvalidDisplayNameException extends InvalidArgumentException impleme
 		parent::__construct($message);
 	}
 
-	/**
-	 * Factory method to initiate an InvalidDisplayNameException with a default message.
-	 */
 	public static function create(int $minLength, int $maxLength): self
 	{
 		return new self(

@@ -27,27 +27,22 @@ use Webify\User\Context\Authentication\Domain\ValueObject\{ChallengeId, Challeng
 use Webify\User\Domain\ValueObject\UserId;
 
 /**
- * IssueChallenge creates and persists a new challenge, triggers delivery,
- * and returns a PendingChallenge descriptor to the caller.
+ * Creates a challenge and saves it.
  *
- * It cleans up stale challenges for the user before issuing a new one,
- * ensuring the repository does not accumulate unbounded rows.
+ * Any challenge left over from an earlier attempt is cleared away first, so the stored
+ * challenges do not pile up for the same person.
  *
- * TTL constants are intentionally placed here as a single source of truth.
- * If per-tenant or per-installation TTL configuration is needed in the future,
- * replace the constants with a ChallengeTtlPolicy value object injected
- * via the constructor.
+ * How long a challenge stays usable is set here, in one place. If it ever needs to differ
+ * per tenant or per installation, these numbers should become a separate piece of the code
+ * that is handed in.
  */
 final readonly class IssueChallenge
 {
 	/**
-	 * The number of minutes a challenge is live for.
+	 * How many minutes a challenge stays usable.
 	 */
 	private const int CHALLENGE_TTL_MINUTES = 10;
 
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private UlidGeneratorInterface $idGenerator,
 		private ChallengeRepositoryInterface $repository,
@@ -55,7 +50,11 @@ final readonly class IssueChallenge
 	) {}
 
 	/**
-	 * Issues a new challenge for the given user and type.
+	 * Creates a challenge for a user and saves it.
+	 *
+	 * 1. Any challenge left over from an earlier attempt is cleared away.
+	 * 2. A new challenge is created, with a fresh secret.
+	 * 3. The challenge is saved and the events it recorded are published.
 	 *
 	 * @param UserId        $userId the user ID to issue the challenge for
 	 * @param ChallengeType $type   the type of the challenge @see ChallengeType
@@ -80,7 +79,8 @@ final readonly class IssueChallenge
 	}
 
 	/**
-	 * Creates and return a DateTime object representing the current time plus the TTL.
+	 * Works out the moment the challenge stops working, which is the time now plus the number
+	 * of minutes set above.
 	 *
 	 * @throws DateTimeException if the DateTime object cannot be created
 	 */

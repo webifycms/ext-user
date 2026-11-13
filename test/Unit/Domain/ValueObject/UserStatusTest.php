@@ -19,8 +19,6 @@ use ValueError;
 use Webify\User\Domain\ValueObject\UserStatus;
 
 /**
- * UserStatusTest tests the functionality of the UserStatus value object.
- *
  * @internal
  */
 #[CoversClass(UserStatus::class)]
@@ -101,7 +99,12 @@ final class UserStatusTest extends TestCase
 				$this->assertSame(
 					$status === $other,
 					$status->{'is' . $other->name}(),
-					sprintf('%s::is%s() should be %s', $status->name, $other->name, $status === $other ? 'true' : 'false')
+					sprintf(
+						'%s::is%s() should be %s',
+						$status->name,
+						$other->name,
+						$status === $other ? 'true' : 'false'
+					)
 				);
 			}
 		}

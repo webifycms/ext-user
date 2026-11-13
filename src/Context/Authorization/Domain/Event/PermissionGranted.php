@@ -17,13 +17,11 @@ use DateTimeImmutable;
 use Webify\Base\Domain\Event\DomainEventInterface;
 
 /**
- * Event that is triggered when permission granted.
+ * A permission was added to a role, so the role now allows one more thing.
  */
 final readonly class PermissionGranted implements DomainEventInterface
 {
 	/**
-	 * The constructor.
-	 *
 	 * @param string            $roleId     the role ID
 	 * @param string            $roleName   the role name
 	 * @param string            $roleSlug   the role slug

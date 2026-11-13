@@ -21,26 +21,26 @@ use Webify\User\Context\Authorization\Domain\Repository\RoleAssignmentRepository
 use Webify\User\Context\Authorization\Domain\ValueObject\RoleAssignmentId;
 
 /**
- * RevokeRole service for revoking roles from subjects.
+ * Takes a role away from a person.
  *
- * Encapsulate the use case of removing a role assignment from a subject.
- * Revocation must be scoped to the same tenant context the assignment was created in — revoking globally
- * should not affect tenant-scoped assignments and vice versa.
- *
- * The service is silent if the assignment does not exist (idempotent behaviour), so callers do not need to check first.
+ * The assignment is removed by its own id, so a person who has the role in one organisation
+ * is not affected by removing it in another.
  */
 final readonly class RevokeRole
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private RoleAssignmentRepositoryInterface $roleAssignmentRepository,
 		private DomainEventPublisherInterface $eventPublisher
 	) {}
 
 	/**
-	 * Revoke the role from the given subject.
+	 * Removes the assignment with this id, so the subject no longer has the role.
+	 *
+	 * 1. The assignment is looked up by its id.
+	 * 2. It is removed, and the event recording the removal is published.
+	 *
+	 * An assignment that is not there is quietly ignored, so the same request sent twice does
+	 * no harm and callers do not have to check first.
 	 *
 	 * @param string $roleAssignmentId the ID of the role assignment to be revoked
 	 */
@@ -64,7 +64,7 @@ final readonly class RevokeRole
 				)
 			);
 		} catch (RoleAssignmentNotFoundException) {
-			// Silent if the assignment does not exist (idempotent behaviour)
+			// Nothing to remove, so there is nothing to report.
 			return;
 		}
 	}

@@ -19,21 +19,21 @@ use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
 
 /**
- * Architecture tests for the Identity context.
+ * Keeps the Identity parts in their place.
  *
- * Domain is the innermost layer — it must not know about Application or Infrastructure.
- * Application sits between Domain and Infrastructure.
- * Infrastructure implements Domain interfaces (Dependency Inversion).
+ * The rules below stop each layer from reaching past the layer it is allowed to reach, so the
+ * design stays easy to change without the whole thing falling apart.
  *
  * @internal
  */
 final class IdentitySpecification
 {
 	/**
-	 * Domain classes must not depend on Application or Infrastructure.
+	 * Nothing in the identity domain may reach into application or infrastructure code.
 	 *
-	 * Anything in `Identity\Domain` that orchestrates repositories, hashers, ID generators
-	 * or event publishers is a use case and belongs in `Identity\Application` instead.
+	 * A use case that pulls together several things belongs in the application layer; if the
+	 * domain knew how to pull them together, its rules would depend on how to do the work
+	 * rather than on the rules themselves.
 	 */
 	public function testDomainDoesNotDependOnApplicationOrInfrastructure(): Rule
 	{
@@ -50,10 +50,9 @@ final class IdentitySpecification
 	}
 
 	/**
-	 * Application classes must not depend on Infrastructure classes.
+	 * Nothing in the identity application layer may reach into infrastructure code.
 	 *
-	 * NOTE: live today — `Identity\Application\Query` and `Identity\Application\Service` are
-	 * populated, so a violation here fails `composer analyse`.
+	 * The use cases describe what must happen, not which database or delivery method does it.
 	 */
 	public function testApplicationDoesNotDependOnInfrastructure(): Rule
 	{
@@ -67,7 +66,8 @@ final class IdentitySpecification
 	}
 
 	/**
-	 * All domain exception classes must extend \Exception.
+	 * Every identity error from the domain must be a standard exception, so callers can
+	 * catch it in the usual way.
 	 */
 	public function testDomainExceptionsExtendException(): Rule
 	{
@@ -81,7 +81,8 @@ final class IdentitySpecification
 	}
 
 	/**
-	 * All infrastructure exception classes must extend \Exception.
+	 * Every identity error from the infrastructure must be a standard exception, so callers
+	 * can catch it in the usual way.
 	 */
 	public function testInfrastructureExceptionsExtendException(): Rule
 	{

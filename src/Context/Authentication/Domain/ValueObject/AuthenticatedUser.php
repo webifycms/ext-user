@@ -17,14 +17,16 @@ use Webify\Base\Domain\ValueObject\DateTime;
 use Webify\User\Domain\ValueObject\UserId;
 
 /**
- * Authenticated user value object.
+ * The person who has just signed in.
  *
- * Represents the authenticated user after successful authentication.
+ * It holds who they are and the moment the sign-in happened, so that a session can be
+ * opened for them.
  */
 final readonly class AuthenticatedUser
 {
 	/**
-	 * Private constructor enforces the use of the factory method.
+	 * Only `fromSuccessfulAuthentication()` builds this, so the moment of sign-in is always
+	 * filled in.
 	 *
 	 * @param UserId   $userId          authenticated user ID
 	 * @param DateTime $authenticatedAt timestamp of successful authentication
@@ -34,24 +36,18 @@ final readonly class AuthenticatedUser
 		private DateTime $authenticatedAt,
 	) {}
 
-	/**
-	 * Gets the authenticated user ID.
-	 */
 	public function getUserId(): UserId
 	{
 		return $this->userId;
 	}
 
-	/**
-	 * Gets the date and time of successful authentication.
-	 */
 	public function getAuthenticatedAt(): DateTime
 	{
 		return $this->authenticatedAt;
 	}
 
 	/**
-	 * Factory method to create an authenticated user.
+	 * Records a successful sign-in.
 	 *
 	 * @param UserId $userId authenticated user ID
 	 */
@@ -61,7 +57,7 @@ final readonly class AuthenticatedUser
 	}
 
 	/**
-	 * Converts the authenticated user to an array representation.
+	 * Flattens the signed-in person into plain values, so that it can be handed to a client.
 	 *
 	 * @return array<string, string>
 	 */

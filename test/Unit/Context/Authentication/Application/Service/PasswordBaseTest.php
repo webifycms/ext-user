@@ -16,7 +16,12 @@ namespace Webify\User\Test\Unit\Context\Authentication\Application\Service;
 use PHPUnit\Framework\Attributes\{AllowMockObjectsWithoutExpectations, CoversClass, CoversMethod, Test};
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Webify\Base\Domain\Contract\Authentication\{AuthenticatedUser, CredentialsInterface, UserCredentials, UserCredentialsLookupInterface};
+use Webify\Base\Domain\Contract\Authentication\{
+	AuthenticatedUser,
+	CredentialsInterface,
+	UserCredentials,
+	UserCredentialsLookupInterface,
+};
 use Webify\Base\Domain\Contract\Identity\Service\PasswordHasherInterface;
 use Webify\Base\Domain\Event\DomainEventPublisherInterface;
 use Webify\Base\Domain\Service\UlidGeneratorInterface;
@@ -159,7 +164,8 @@ final class PasswordBaseTest extends TestCase
 	}
 
 	/**
-	 * Test that authentication with 2FA enabled returns null and issues a challenge code.
+	 * When sign-in needs a second step, the password check does not finish the sign-in but
+	 * starts a challenge, so the person must prove who they are another way.
 	 */
 	#[Test]
 	public function testAuthenticateWith2FAReturnsNullAndIssuesCode(): void
@@ -208,7 +214,7 @@ final class PasswordBaseTest extends TestCase
 	}
 
 	/**
-	 * Test that authenticate throws an exception when the email is missing.
+	 * A sign-in with no email address cannot be checked, so it is refused.
 	 */
 	#[Test]
 	public function testAuthenticateThrowsExceptionWhenEmailMissing(): void
@@ -225,7 +231,7 @@ final class PasswordBaseTest extends TestCase
 	}
 
 	/**
-	 * Test that authenticate throws an exception when the password is missing.
+	 * A sign-in with no password cannot be checked, so it is refused.
 	 */
 	#[Test]
 	public function testAuthenticateThrowsExceptionWhenPasswordMissing(): void
@@ -242,7 +248,7 @@ final class PasswordBaseTest extends TestCase
 	}
 
 	/**
-	 * Test that authenticate throws an exception when the user is not found.
+	 * An email address with no account gives nothing to check against, so sign-in is refused.
 	 */
 	#[Test]
 	public function testAuthenticateThrowsExceptionWhenUserNotFound(): void
@@ -261,7 +267,7 @@ final class PasswordBaseTest extends TestCase
 	}
 
 	/**
-	 * Test that authenticate throws an exception when the user is not active.
+	 * An account that has been turned off must not be signed into, so sign-in is refused.
 	 */
 	#[Test]
 	public function testAuthenticateThrowsExceptionWhenUserNotActive(): void
@@ -283,7 +289,7 @@ final class PasswordBaseTest extends TestCase
 	}
 
 	/**
-	 * Test that authenticate throws an exception when the password is invalid.
+	 * A wrong password cannot prove who the person is, so sign-in is refused.
 	 */
 	#[Test]
 	public function testAuthenticateThrowsExceptionWhenPasswordInvalid(): void

@@ -17,7 +17,7 @@ use Webify\Base\Contract\Collection\Collection;
 use Webify\User\Context\Authorization\Domain\ValueObject\Permission;
 
 /**
- * Permission collection.
+ * A list of permissions.
  *
  * @extends Collection<Permission>
  */

@@ -29,8 +29,6 @@ use Webify\User\Context\Identity\Domain\ValueObject\{DisplayName, UserEmail};
 use Webify\User\Domain\ValueObject\{PasswordHash, UserId};
 
 /**
- * UpdateUserPasswordTest tests the UpdateUserPassword domain service.
- *
  * @internal
  */
 #[CoversClass(UpdateUserPassword::class)]

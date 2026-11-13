@@ -14,15 +14,17 @@ declare(strict_types=1);
 namespace Webify\User\Domain\ValueObject;
 
 /**
- * The user status value object.
+ * The state a user account is in.
  *
- * Shared by every context, so it lives in the shared kernel. This enum is the reconciliation of
- * two previously diverged copies:
+ * Every part of the extension needs to know this, so the type lives in the shared part that
+ * all of them can reach. It brings together two lists that used to live apart:
  *
- * - Identity owned `Active`, `Inactive`, `Deactivated` — the lifecycle of the user aggregate.
- * - Authentication owned `Active`, `Unverified` — only the subset it needs to gate logins.
+ * - Identity knew `Active`, `Inactive` and `Deactivated` — the stages a user account passes
+ *   through from the day it is created to the day it is closed.
+ * - Authentication knew `Active` and `Unverified` — only the two stages it needs in order to
+ *   decide whether a login may proceed.
  *
- * Both sets are preserved here so neither context loses a case it depends on.
+ * All four are kept here so that neither part loses a stage it depends on.
  */
 enum UserStatus: string
 {
@@ -32,16 +34,16 @@ enum UserStatus: string
 	case Unverified  = 'unverified';
 
 	/**
-	 * Resolves a stored status string to the corresponding status.
+	 * Turns a stored status into the matching status.
 	 *
-	 * Status reaches the boundaries as a plain string — `UserCredentials::$status` is a string,
-	 * as is a column read from persistence — so this is the step that turns it back into a
-	 * real type.
+	 * A status arrives from the outside as plain text — the stored user details hold it as a
+	 * string, and so does a column read from the database — so this is the step that turns it
+	 * back into a real type.
 	 *
-	 * An unrecognised value resolves to {@see self::Unverified} rather than throwing. A status
-	 * the system cannot read means the data is not understood, and failing closed on that keeps
-	 * a guard from admitting a user whose state is unknown. Throwing instead would turn one
-	 * unexpected row into an unhandled error escaping whatever flow happened to read it.
+	 * A value that is not recognised becomes {@see self::Unverified} instead of throwing. A
+	 * status the system cannot read means the data is not understood, and treating it as
+	 * unverified keeps a guard from letting in a user whose state is unknown. Throwing would
+	 * turn one unexpected row into an error escaping whatever happened to read it.
 	 *
 	 * @param string $status the stored status, such as 'active'
 	 */
@@ -50,33 +52,21 @@ enum UserStatus: string
 		return self::tryFrom($status) ?? self::Unverified;
 	}
 
-	/**
-	 * Check if the user is active.
-	 */
 	public function isActive(): bool
 	{
 		return self::Active === $this;
 	}
 
-	/**
-	 * Check if the user is inactive.
-	 */
 	public function isInactive(): bool
 	{
 		return self::Inactive === $this;
 	}
 
-	/**
-	 * Check if the user is deactivated.
-	 */
 	public function isDeactivated(): bool
 	{
 		return self::Deactivated === $this;
 	}
 
-	/**
-	 * Check if the user is unverified.
-	 */
 	public function isUnverified(): bool
 	{
 		return self::Unverified === $this;

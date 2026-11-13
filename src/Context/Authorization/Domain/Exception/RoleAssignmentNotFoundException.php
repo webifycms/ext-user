@@ -18,12 +18,13 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Thrown when the role assignment is not found.
+ * Thrown when no role assignment matches the id that was given.
  */
 final class RoleAssignmentNotFoundException extends RuntimeException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +36,6 @@ final class RoleAssignmentNotFoundException extends RuntimeException implements 
 		parent::__construct($message);
 	}
 
-	/**
-	 * Creates a new instance of RoleAssignmentNotFoundException for the given role assignment ID.
-	 */
 	public static function forId(string $id): RoleAssignmentNotFoundException
 	{
 		return new self(

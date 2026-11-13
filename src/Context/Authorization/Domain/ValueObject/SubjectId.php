@@ -17,12 +17,12 @@ use Webify\Base\Domain\ValueObject\AggregateId;
 use Webify\User\Context\Authorization\Domain\Exception\InvalidSubjectIdException;
 
 /**
- * Subject ID value object.
+ * The identifier of whoever a role has been given to, usually a user.
  */
 final readonly class SubjectId extends AggregateId
 {
 	/**
-	 * Throws an exception if the value is not valid.
+	 * Called by the parent when the text is not a valid id.
 	 *
 	 * @throws InvalidSubjectIdException
 	 */

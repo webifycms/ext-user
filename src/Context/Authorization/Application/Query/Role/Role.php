@@ -14,15 +14,15 @@ declare(strict_types=1);
 namespace Webify\User\Context\Authorization\Application\Query\Role;
 
 /**
- * The Role read model represents raw data of a role entity.
+ * A plain summary of a role, made for reading rather than for changing.
+ *
+ * It holds only what a list of roles needs, and it cannot be altered once it has been made.
  *
  * @todo Permissions type should be decided later after the persistence layer is implemented.
  */
 final readonly class Role
 {
 	/**
-	 * The constructor.
-	 *
 	 * @param array<array{
 	 *      scope: string,
 	 *      action: string,

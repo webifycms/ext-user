@@ -16,38 +16,55 @@ namespace Webify\User\Context\Authentication\Domain\Entity;
 use Webify\Base\Domain\Entity\AggregateRoot;
 use Webify\Base\Domain\ValueObject\DateTime;
 use Webify\User\Context\Authentication\Domain\Event\{ChallengeFailed, ChallengeVerified};
-use Webify\User\Context\Authentication\Domain\Exception\{ChallengeVerificationFailedException, InvalidChallengeSecretException};
-use Webify\User\Context\Authentication\Domain\ValueObject\{ChallengeCode, ChallengeId, ChallengeSecretInterface, ChallengeStatus, ChallengeToken, ChallengeType};
+use Webify\User\Context\Authentication\Domain\Exception\{
+	ChallengeVerificationFailedException,
+	InvalidChallengeSecretException,
+};
+use Webify\User\Context\Authentication\Domain\ValueObject\{
+	ChallengeCode,
+	ChallengeId,
+	ChallengeSecretInterface,
+	ChallengeStatus,
+	ChallengeToken,
+	ChallengeType,
+};
 use Webify\User\Domain\ValueObject\UserId;
 
 /**
- * Challenge aggregate root.
+ * A challenge that proves a person is who they say they are.
  *
- * The aggregate root to handle the 2FA authentication challenge It should support challenge types.
- * The aggregate protects the invariants that make these flows secure:
- * - A verified challenge cannot be verified again (replay protection).
- * - An expired challenge cannot be verified (time-bounding).
- * - Excessive failed attempts to lock the challenge (brute-force protection).
+ * A challenge is issued for a user and holds a secret: a short code sent to their email, or
+ * a token sent to their phone. The person has to present that secret before the sign-in is
+ * allowed to go through.
+ *
+ * Three rules keep this safe:
+ * - A challenge that has already been checked successfully cannot be used a second time, so
+ *   a secret that was captured cannot be replayed.
+ * - A challenge that has run out of time cannot be checked, so a secret found later is
+ *   worthless.
+ * - After a set number of wrong answers the challenge is refused, so a secret cannot be
+ *   guessed by trying many times.
  */
 final class Challenge extends AggregateRoot
 {
 	/**
-	 * The maximum number of attempts allowed for a challenge.
+	 * How many wrong answers a challenge accepts before it refuses to be checked at all.
 	 */
 	private const int MAX_ATTEMPTS = 6;
 
 	/**
-	 * Indicates whether the challenge has been verified.
+	 * Set once the right secret has been given.
 	 */
 	private bool $isVerified = false;
 
 	/**
-	 * The number of attempts made to verify the challenge.
+	 * How many wrong answers have been given so far.
 	 */
 	private int $attempts = 0;
 
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this entity.
+	 * Only `issue()` builds a challenge, so every challenge starts out waiting to be checked
+	 * and holding a freshly generated secret.
 	 */
 	private function __construct(
 		private readonly ChallengeId $id,
@@ -59,64 +76,43 @@ final class Challenge extends AggregateRoot
 		private ChallengeStatus $status
 	) {}
 
-	/**
-	 * Returns the identifier of the challenge.
-	 */
 	public function getId(): ChallengeId
 	{
 		return $this->id;
 	}
 
-	/**
-	 * Returns the identifier of the user associated with the challenge.
-	 */
 	public function getUserId(): UserId
 	{
 		return $this->userId;
 	}
 
-	/**
-	 * Returns the type of the challenge.
-	 */
 	public function getType(): ChallengeType
 	{
 		return $this->type;
 	}
 
-	/**
-	 * Returns the secret associated with the challenge.
-	 */
 	public function getSecret(): ChallengeSecretInterface
 	{
 		return $this->secret;
 	}
 
-	/**
-	 * Returns the expiration date of the challenge.
-	 */
 	public function getExpiresAt(): DateTime
 	{
 		return $this->expiresAt;
 	}
 
-	/**
-	 * Returns the date and time when the challenge was issued.
-	 */
 	public function getIssuedAt(): DateTime
 	{
 		return $this->issuedAt;
 	}
 
-	/**
-	 * Returns the status of the challenge.
-	 */
 	public function getStatus(): ChallengeStatus
 	{
 		return $this->status;
 	}
 
 	/**
-	 * Checks if the challenge has been verified.
+	 * Whether the right secret has already been given.
 	 */
 	public function isVerified(): bool
 	{
@@ -124,7 +120,7 @@ final class Challenge extends AggregateRoot
 	}
 
 	/**
-	 * Checks if the challenge has expired.
+	 * Whether the challenge has run out of time.
 	 */
 	public function isExpired(): bool
 	{
@@ -132,7 +128,14 @@ final class Challenge extends AggregateRoot
 	}
 
 	/**
-	 * Verifies the challenge using the provided secret.
+	 * Checks the secret that was given against the one that was issued.
+	 *
+	 * 1. A challenge that has run out of time is refused.
+	 * 2. A challenge that has already been checked successfully is refused, so a captured
+	 *    secret cannot be used a second time.
+	 * 3. A challenge that has had too many wrong answers is refused.
+	 * 4. A wrong secret counts as one more wrong answer and is refused.
+	 * 5. The right secret marks the challenge as done.
 	 *
 	 * @throws ChallengeVerificationFailedException if the challenge is expired, already verified,
 	 *                                              or exceeds the maximum number of attempts
@@ -185,7 +188,10 @@ final class Challenge extends AggregateRoot
 	}
 
 	/**
-	 * Issues a new challenge for the specified user.
+	 * Creates a challenge for a user.
+	 *
+	 * The secret is a short code when the challenge is sent by email, and a longer token
+	 * when it is sent some other way.
 	 */
 	public static function issue(
 		ChallengeId $id,

@@ -18,12 +18,14 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Thrown when a user is cannot be deactivated.
+ * Thrown when an account that is not active is closed. Only an active account can be
+ * closed, so this stops a closed account from being recorded twice.
  */
 final class UserCannotBeDeactivatedException extends LogicException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +37,6 @@ final class UserCannotBeDeactivatedException extends LogicException implements T
 		parent::__construct($message);
 	}
 
-	/**
-	 * Factory method to create a new instance of UserCannotBeDeactivatedException.
-	 */
 	public static function create(): UserCannotBeDeactivatedException
 	{
 		return new self(

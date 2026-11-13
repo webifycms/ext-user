@@ -16,12 +16,12 @@ namespace Webify\User\Context\Authorization\Application\Query\Role;
 use Webify\User\Context\Authorization\Domain\ValueObject\RoleId;
 
 /**
- * Query class defines the contract for a query to find a role by its identifier.
+ * Finds the role with a given id.
  */
 interface FindRoleByIdInterface
 {
 	/**
-	 * Retrieves a Role model by its identifier.
+	 * Finds the role with this id, if there is one.
 	 *
 	 * @return null|Role the Role real model if found, or null if no match is found
 	 */

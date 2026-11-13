@@ -39,18 +39,18 @@ use Webify\User\Context\Authentication\Domain\ValueObject\{
 use Webify\User\Domain\ValueObject\{UserId, UserStatus};
 
 /**
- * Implementation of the challenge-based authentication service.
+ * Signs a person in by asking for a second proof, such as a code sent to their email.
+ *
+ * The sign-in happens in two halves. The first half looks the person up and starts the
+ * challenge; the second half checks the secret they send back and opens a session.
  */
 final readonly class ChallengeBase implements ChallengeBasedInterface
 {
 	/**
-	 * The number of minutes for which the session will be valid.
+	 * How long a session opened this way lasts.
 	 */
 	private const int SESSION_TTL_MINUTES = 60;
 
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private UserCredentialsLookupInterface $userLookup,
 		private StrategyRegisterInterface $strategyRegister,
@@ -61,6 +61,11 @@ final readonly class ChallengeBase implements ChallengeBasedInterface
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * 1. The person is looked up by the email they gave.
+	 * 2. Their account is checked, so an account that is closed or not yet active cannot
+	 *    start a sign-in.
+	 * 3. The method that matches the credentials is found and asked to start the challenge.
 	 *
 	 * @throws AuthenticationFailedException if the authentication initiation fails
 	 */
@@ -77,6 +82,15 @@ final readonly class ChallengeBase implements ChallengeBasedInterface
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * 1. The secret the person sent back has to be there; without it there is nothing to
+	 *    check.
+	 * 2. The person is looked up and their account is checked.
+	 * 3. The secret is checked against the challenge that is waiting for them.
+	 * 4. A session is opened and the signed-in person is returned.
+	 *
+	 * A secret that does not match is reported as a plain sign-in failure, so a person cannot
+	 * tell a missing challenge from a wrong code.
 	 *
 	 * @throws AuthenticationFailedException if the authentication fails
 	 */
@@ -112,7 +126,8 @@ final readonly class ChallengeBase implements ChallengeBasedInterface
 	}
 
 	/**
-	 * Looks up the authentication strategy.
+	 * Finds the method that matches the credentials, and checks that it supports what was
+	 * given.
 	 */
 	private function strategyLookup(CredentialsInterface $credentials): StrategyInterface
 	{
@@ -126,7 +141,8 @@ final readonly class ChallengeBase implements ChallengeBasedInterface
 	}
 
 	/**
-	 * Identifies the type of secret.
+	 * Works out whether the secret that came back is a code or a token, so that it can be
+	 * checked in the right form.
 	 */
 	private function identifySecretType(CredentialsInterface $credentials): ChallengeSecretInterface
 	{
@@ -147,7 +163,7 @@ final readonly class ChallengeBase implements ChallengeBasedInterface
 	}
 
 	/**
-	 * Looks up the user credentials.
+	 * Finds the person by the email they gave.
 	 */
 	private function userLookup(CredentialsInterface $credentials): UserCredentials
 	{
@@ -166,11 +182,12 @@ final readonly class ChallengeBase implements ChallengeBasedInterface
 	}
 
 	/**
-	 * Reads a credential that must be present and must be a string.
+	 * Reads a value that has to be there and has to be text.
 	 *
-	 * `KeyValueReaderInterface::get()` returns `mixed`, so a present key can still hold a
-	 * non-string value. Narrowing here keeps the rest of the flow type-safe and turns a
-	 * malformed payload into an authentication failure rather than a `TypeError`.
+	 * The credentials are read one key at a time, and a value can be of any type, so a key
+	 * that is present may still hold something that is not text. Checking here keeps the rest
+	 * of the flow safe, and turns a malformed request into a sign-in failure instead of a
+	 * crash.
 	 *
 	 * @throws AuthenticationFailedException if the value is missing or not a string
 	 */
@@ -186,7 +203,7 @@ final readonly class ChallengeBase implements ChallengeBasedInterface
 	}
 
 	/**
-	 * Opens a session for the user.
+	 * Opens a session that lasts for the number of minutes set above.
 	 */
 	private function openSession(UserId $userId): Session
 	{

@@ -28,42 +28,22 @@ use Webify\User\Context\Identity\Domain\Repository\UserRepositoryInterface;
 use Webify\User\Context\Identity\Domain\ValueObject\UserEmail;
 
 /**
- * RegisterUserTest tests the RegisterUser domain service.
- *
  * @internal
  */
 #[CoversClass(RegisterUser::class)]
 #[CoversMethod(RegisterUser::class, 'register')]
 final class RegisterUserTest extends TestCase
 {
-	/**
-	 * Password hasher service instance.
-	 */
 	private MockObject&PasswordHasherInterface $passwordHasher;
 
-	/**
-	 * Repository instance.
-	 */
 	private MockObject&UserRepositoryInterface $repository;
 
-	/**
-	 * Ulid generator service instance.
-	 */
 	private MockObject&UlidGeneratorInterface $ulidGenerator;
 
-	/**
-	 * Domain event publisher service instance.
-	 */
 	private DomainEventPublisherInterface&MockObject $eventPublisher;
 
-	/**
-	 * The RegisterUser instance.
-	 */
 	private RegisterUser $registerUser;
 
-	/**
-	 * {@inheritDoc}
-	 */
 	protected function setUp(): void
 	{
 		$this->passwordHasher = $this->createMock(PasswordHasherInterface::class);
@@ -137,7 +117,8 @@ final class RegisterUserTest extends TestCase
 	}
 
 	/**
-	 * Tests that registration throws an exception when the email already exists.
+	 * Two accounts cannot share the same email address, because sign-in would have no way
+	 * of telling them apart.
 	 */
 	#[Test]
 	#[AllowMockObjectsWithoutExpectations]

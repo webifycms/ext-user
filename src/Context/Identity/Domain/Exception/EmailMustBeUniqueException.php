@@ -18,12 +18,14 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Thrown when the email is not unique.
+ * Thrown when an email address that is already in use is given again for another
+ * account.
  */
 final class EmailMustBeUniqueException extends DomainException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +37,6 @@ final class EmailMustBeUniqueException extends DomainException implements Transl
 		parent::__construct($message);
 	}
 
-	/**
-	 * Factory method to create an EmailMustBeUniqueException for a specific user email.
-	 */
 	public static function create(string $email): EmailMustBeUniqueException
 	{
 		return new self(

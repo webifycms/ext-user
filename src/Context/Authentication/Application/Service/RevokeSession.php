@@ -18,29 +18,29 @@ use Webify\User\Context\Authentication\Domain\Repository\SessionRepositoryInterf
 use Webify\User\Context\Authentication\Domain\ValueObject\SessionId;
 
 /**
- * RevokeSession domain service handles the revoking of the session.
+ * Ends a session.
  *
- * Encapsulate the use case of explicitly invalidating an authentication session (logout).
- * The service is idempotent and silent when the session does not exist.
+ * This is what happens when a person signs out. Ending a session that has already been ended
+ * is quietly accepted, so a repeated sign-out never shows an error to the person.
  */
 final readonly class RevokeSession
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private SessionRepositoryInterface $repository,
 		private DomainEventPublisherInterface $eventPublisher
 	) {}
 
 	/**
-	 * Revokes a session identified by the provided session ID.
+	 * Ends the session with this id.
+	 *
+	 * 1. The session is found by its id.
+	 * 2. The session is ended, saved, and the events it recorded are published.
 	 *
 	 * @param string $sessionId the unique identifier of the session to be revoked
 	 */
 	public function revoke(string $sessionId): void
 	{
-		// If session is not found, throw an exception itself
+		// A session that matches no id is refused here.
 		$session = $this->repository->getById(SessionId::fromString($sessionId));
 
 		$session->revoke();

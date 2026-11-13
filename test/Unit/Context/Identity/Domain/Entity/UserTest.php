@@ -16,15 +16,24 @@ namespace Webify\User\Test\Unit\Context\Identity\Domain\Entity;
 use PHPUnit\Framework\Attributes\{CoversClass, CoversMethod, Test};
 use PHPUnit\Framework\TestCase;
 use Webify\User\Context\Identity\Domain\Entity\User;
-use Webify\User\Context\Identity\Domain\Event\{UserDisplayNameWasChanged, UserEmailWasChanged, UserPasswordWasChanged, UserWasActivated, UserWasDeactivated, UserWasRegistered};
-use Webify\User\Context\Identity\Domain\Exception\{UserAlreadyActivatedException, UserAlreadyDeactivatedException, UserCannotBeDeactivatedException};
+use Webify\User\Context\Identity\Domain\Event\{
+	UserDisplayNameWasChanged,
+	UserEmailWasChanged,
+	UserPasswordWasChanged,
+	UserWasActivated,
+	UserWasDeactivated,
+	UserWasRegistered,
+};
+use Webify\User\Context\Identity\Domain\Exception\{
+	UserAlreadyActivatedException,
+	UserAlreadyDeactivatedException,
+	UserCannotBeDeactivatedException,
+};
 use Webify\User\Context\Identity\Domain\ValueObject\{DisplayName, UserEmail};
 use Webify\User\Context\Identity\Infrastructure\Service\PasswordHasher;
 use Webify\User\Domain\ValueObject\{PasswordHash, UserId};
 
 /**
- * UserTest tests the functionality of the User entity.
- *
  * @internal
  */
 #[CoversClass(User::class)]

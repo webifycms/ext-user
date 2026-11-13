@@ -15,15 +15,22 @@ namespace Webify\User\Context\Authentication\Domain\ValueObject;
 
 use Webify\Base\Domain\Exception\SecureTokenGenerationFailedException;
 use Webify\Base\Domain\ValueObject\SecureToken;
-use Webify\User\Context\Authentication\Domain\Exception\{InvalidRefreshTokenException, RefreshTokenGenerationFailedException};
+use Webify\User\Context\Authentication\Domain\Exception\{
+	InvalidRefreshTokenException,
+	RefreshTokenGenerationFailedException,
+};
 
 /**
- * Refresh token value object.
+ * The token that is handed over to get a fresh pair of tokens once the first one has run
+ * out.
  */
 final readonly class RefreshToken extends SecureToken
 {
 	/**
-	 * Overrides the parent method to handle the exception to make a domain-specific one.
+	 * Creates a new random token.
+	 *
+	 * The parent class raises a general error when the computer's random source fails; this
+	 * turns that into the error the sign-in part expects.
 	 *
 	 * @throws RefreshTokenGenerationFailedException
 	 */
@@ -37,7 +44,7 @@ final readonly class RefreshToken extends SecureToken
 	}
 
 	/**
-	 * Throws an exception for an invalid access token.
+	 * Raises the error for a token that is too short to be safe to use.
 	 *
 	 * @throws InvalidRefreshTokenException if the access token is invalid
 	 */

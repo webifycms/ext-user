@@ -17,13 +17,10 @@ use DateTimeImmutable;
 use Webify\Base\Domain\Event\DomainEventInterface;
 
 /**
- * The event that is triggered when a user was activated.
+ * A user set a new password.
  */
 final readonly class UserPasswordWasChanged implements DomainEventInterface
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		public string $userId,
 		private DateTimeImmutable $createdAt

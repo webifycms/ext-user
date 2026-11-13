@@ -16,12 +16,12 @@ namespace Webify\User\Context\Authorization\Application\Query\RoleAssignment;
 use Webify\User\Context\Authorization\Domain\ValueObject\RoleId;
 
 /**
- * Query class defines the contract for a query to find role assignments by role.
+ * Finds every role assignment that gives out one role.
  */
 interface FindRoleAssignmentsByRoleInterface
 {
 	/**
-	 * Retrieves a collection of role assignments associated with the specified role ID.
+	 * Lists every assignment that gives out this role.
 	 *
 	 * @param RoleId $roleId the identifier of the role to find assignments for
 	 *

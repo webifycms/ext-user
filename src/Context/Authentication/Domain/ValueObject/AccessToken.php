@@ -15,15 +15,21 @@ namespace Webify\User\Context\Authentication\Domain\ValueObject;
 
 use Webify\Base\Domain\Exception\SecureTokenGenerationFailedException;
 use Webify\Base\Domain\ValueObject\SecureToken;
-use Webify\User\Context\Authentication\Domain\Exception\{AccessTokenGenerationFailedException, InvalidAccessTokenException};
+use Webify\User\Context\Authentication\Domain\Exception\{
+	AccessTokenGenerationFailedException,
+	InvalidAccessTokenException,
+};
 
 /**
- * Access token value object.
+ * The token that is sent on every request to show that the person is still signed in.
  */
 final readonly class AccessToken extends SecureToken
 {
 	/**
-	 * Overrides the parent method to handle the exception to make a domain-specific one.
+	 * Creates a new random token.
+	 *
+	 * The parent class raises a general error when the computer's random source fails; this
+	 * turns that into the error the sign-in part expects.
 	 *
 	 * @throws AccessTokenGenerationFailedException
 	 */
@@ -37,7 +43,7 @@ final readonly class AccessToken extends SecureToken
 	}
 
 	/**
-	 * Throws an exception for an invalid access token.
+	 * Raises the error for a token that is too short to be safe to use.
 	 *
 	 * @throws InvalidAccessTokenException if the access token is invalid
 	 */

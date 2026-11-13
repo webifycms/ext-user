@@ -18,12 +18,14 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Exception thrown when invalid user credential is encountered.
+ * Thrown when a sign-in attempt cannot go ahead, either because something was missing
+ * or because the email and password did not match.
  */
 final class AuthenticationFailedException extends InvalidArgumentException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +37,6 @@ final class AuthenticationFailedException extends InvalidArgumentException imple
 		parent::__construct($message);
 	}
 
-	/**
-	 * Factory method to initiate this when an email is missing.
-	 */
 	public static function forMissingEmail(): AuthenticationFailedException
 	{
 		return new self(
@@ -49,9 +48,6 @@ final class AuthenticationFailedException extends InvalidArgumentException imple
 		);
 	}
 
-	/**
-	 * Factory method to initiate this when a password is missing.
-	 */
 	public static function forMissingPassword(): AuthenticationFailedException
 	{
 		return new self(
@@ -63,9 +59,6 @@ final class AuthenticationFailedException extends InvalidArgumentException imple
 		);
 	}
 
-	/**
-	 * Factory method to initiate this when a secret is missing.
-	 */
 	public static function forMissingSecret(): AuthenticationFailedException
 	{
 		return new self(
@@ -77,9 +70,6 @@ final class AuthenticationFailedException extends InvalidArgumentException imple
 		);
 	}
 
-	/**
-	 * Factory method to initiate this when invalid user credentials are encountered.
-	 */
 	public static function forInvalid(): AuthenticationFailedException
 	{
 		return new self(
@@ -91,11 +81,6 @@ final class AuthenticationFailedException extends InvalidArgumentException imple
 		);
 	}
 
-	/**
-	 * Factory method to initiate this when a user is not found.
-	 *
-	 * @param string $email the email used to authenticate
-	 */
 	public static function userNotFound(string $email): AuthenticationFailedException
 	{
 		return new self(
@@ -108,9 +93,6 @@ final class AuthenticationFailedException extends InvalidArgumentException imple
 		);
 	}
 
-	/**
-	 * Factory method to initiate this when a user is not active.
-	 */
 	public static function userNotActive(): AuthenticationFailedException
 	{
 		return new self(
@@ -122,9 +104,6 @@ final class AuthenticationFailedException extends InvalidArgumentException imple
 		);
 	}
 
-	/**
-	 * Factory method to initiate this when an authentication strategy is not supported or not found.
-	 */
 	public static function strategyNotSupported(string $strategyIdentifier): AuthenticationFailedException
 	{
 		return new self(

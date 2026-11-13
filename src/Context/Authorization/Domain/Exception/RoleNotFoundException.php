@@ -18,12 +18,13 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Thrown when the role is not found.
+ * Thrown when no role matches the id or slug that was given.
  */
 final class RoleNotFoundException extends RuntimeException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +36,6 @@ final class RoleNotFoundException extends RuntimeException implements Translatab
 		parent::__construct($message);
 	}
 
-	/**
-	 * Creates a new RoleNotFoundException instance for the given role ID.
-	 */
 	public static function forId(string $id): RoleNotFoundException
 	{
 		return new self(
@@ -50,9 +48,6 @@ final class RoleNotFoundException extends RuntimeException implements Translatab
 		);
 	}
 
-	/**
-	 * Creates a new RoleNotFoundException instance for the given role slug.
-	 */
 	public static function forSlug(string $slug): RoleNotFoundException
 	{
 		return new self(

@@ -19,19 +19,17 @@ use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
 
 /**
- * Architecture tests for the Domain in `src/Domain`.
+ * Keeps the shared parts in their place.
  *
- * `src/Domain` holds the value objects and exceptions that Identity, Authentication and
- * Authorization all depend on. Because it sits below every context, it must not reach back
- * up into any of them — otherwise the dependency direction inverts and the contexts can no
- * longer be developed or reasoned about independently.
+ * The shared parts are used by every part of the user code, so they cannot know about any
+ * of them in return. If they did, none of the parts could be changed on their own.
  *
  * @internal
  */
 final class DomainSpecification
 {
 	/**
-	 * The shared kernel must not depend on a context.
+	 * The shared parts must not reach into any of the individual parts.
 	 */
 	public function testSharedKernelDoesNotDependOnContext(): Rule
 	{
@@ -45,7 +43,7 @@ final class DomainSpecification
 	}
 
 	/**
-	 * The shared kernel must not depend on the top-level application layer.
+	 * The shared parts must not reach into the top-level application layer.
 	 */
 	public function testSharedKernelDoesNotDependOnApplication(): Rule
 	{
@@ -59,7 +57,7 @@ final class DomainSpecification
 	}
 
 	/**
-	 * The shared kernel must not depend on the infrastructure layer.
+	 * The shared parts must not reach into the infrastructure layer.
 	 */
 	public function testSharedKernelDoesNotDependOnInfrastructure(): Rule
 	{
@@ -73,7 +71,8 @@ final class DomainSpecification
 	}
 
 	/**
-	 * All shared kernel exception classes must extend \Exception.
+	 * Every shared exception must be a standard exception, so callers can catch it in the
+	 * usual way.
 	 */
 	public function testSharedKernelExceptionsExtendException(): Rule
 	{

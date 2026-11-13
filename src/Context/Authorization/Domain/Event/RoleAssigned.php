@@ -17,13 +17,10 @@ use DateTimeImmutable;
 use Webify\Base\Domain\Event\DomainEventInterface;
 
 /**
- * Event that is triggered when a role was assigned.
+ * A role was given to a person, so the person now has what that role allows.
  */
 final readonly class RoleAssigned implements DomainEventInterface
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		public string $roleAssignmentId,
 		public string $roleId,

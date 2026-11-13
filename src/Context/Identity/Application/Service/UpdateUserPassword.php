@@ -21,16 +21,13 @@ use Webify\User\Context\Identity\Domain\Repository\UserRepositoryInterface;
 use Webify\User\Domain\ValueObject\{PasswordHash, UserId};
 
 /**
- * UpdateUserPassword service handles the user password update process.
+ * Changes the password on a user account.
  *
- * Encapsulate the use case of changing a user's password. Verifies the current password
- * before updating, then hashes the new password, and delegates to the aggregate.
+ * The current password has to be confirmed first, so that someone who has found an open
+ * session cannot lock the owner out by setting a password of their own.
  */
 final readonly class UpdateUserPassword
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private PasswordHasherInterface $passwordHasher,
 		private UserRepositoryInterface $repository,
@@ -39,7 +36,15 @@ final readonly class UpdateUserPassword
 	) {}
 
 	/**
-	 * Updates a user's password after verifying the current password.
+	 * Sets a new password once the current one has been confirmed.
+	 *
+	 * 1. The account is looked up by its id.
+	 * 2. The current password is checked against the stored one.
+	 * 3. The new password is checked against the strength rules.
+	 * 4. The new password is hashed, the account is changed and saved, and the events it
+	 *    recorded are published.
+	 *
+	 * Without step 2 anyone holding an open session could take the account over.
 	 *
 	 * @param string $userId          the unique identifier of the user
 	 * @param string $currentPassword the user's current password for verification

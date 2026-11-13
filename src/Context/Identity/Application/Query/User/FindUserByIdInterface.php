@@ -16,12 +16,12 @@ namespace Webify\User\Context\Identity\Application\Query\User;
 use Webify\User\Domain\ValueObject\UserId;
 
 /**
- * Query class defines the contract for a query to find a user by its identifier.
+ * Finds the user account with a given id.
  */
 interface FindUserByIdInterface
 {
 	/**
-	 * Finds a User by its identifier.
+	 * Finds the account with this id, if there is one.
 	 *
 	 * @param UserId $id the identifier of the user to find
 	 *

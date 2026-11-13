@@ -17,14 +17,12 @@ use Webify\Base\Domain\ValueObject\AggregateId;
 use Webify\User\Context\Authentication\Domain\Exception\InvalidSessionIdException;
 
 /**
- * Session ID value object.
- *
- * Define a typed identity for an authentication session.
+ * The identifier of a single signed-in session.
  */
 final readonly class SessionId extends AggregateId
 {
 	/**
-	 * Will throw an exception if the token id value is not valid.
+	 * Called by the parent when the text is not a valid session id.
 	 *
 	 * @throws InvalidSessionIdException
 	 */

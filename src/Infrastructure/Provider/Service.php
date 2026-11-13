@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Webify\User\Infrastructure\Provider;
 
-use Webify\Base\Infrastructure\Contract\ServiceProviderInterface;
+use Webify\Base\Infrastructure\Contract\Provider\ServiceInterface;
 use Webify\User\Context\Authentication\Infrastructure\Container\ServiceDefinitions as AuthenticationServiceDefinitions;
 use Webify\User\Context\Authorization\Infrastructure\Container\ServiceDefinitions as AuthorizationServiceDefinitions;
 use Webify\User\Context\Identity\Infrastructure\Container\ServiceDefinitions as IdentityServiceDefinitions;
@@ -21,7 +21,7 @@ use Webify\User\Context\Identity\Infrastructure\Container\ServiceDefinitions as 
 /**
  * The user service provider.
  */
-final readonly class UserService implements ServiceProviderInterface
+final readonly class Service implements ServiceInterface
 {
 	/**
 	 * {@inheritDoc}

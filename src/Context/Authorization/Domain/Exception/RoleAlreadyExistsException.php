@@ -18,12 +18,13 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Exception thrown when a role already exists.
+ * Thrown when a role with the same slug already exists.
  */
 final class RoleAlreadyExistsException extends DomainException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,11 +36,6 @@ final class RoleAlreadyExistsException extends DomainException implements Transl
 		parent::__construct($message);
 	}
 
-	/**
-	 * Factory method to initiate this with a default message.
-	 *
-	 * @param string $slug the role slug
-	 */
 	public static function forSlug(string $slug): self
 	{
 		return new self(

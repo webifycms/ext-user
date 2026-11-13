@@ -18,12 +18,13 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Exception thrown when an invalid user email value is encountered.
+ * Thrown when a value is not a valid email address.
  */
 final class InvalidUserEmailException extends InvalidArgumentException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -36,8 +37,6 @@ final class InvalidUserEmailException extends InvalidArgumentException implement
 	}
 
 	/**
-	 * Factory method to initiate an InvalidUserEmailException with a default message.
-	 *
 	 * @param string $email the invalid user email value
 	 */
 	public static function forInvalidEmail(string $email): self

@@ -15,9 +15,10 @@ namespace Webify\User\Test\Unit\Infrastructure\Extension;
 
 use PHPUnit\Framework\Attributes\{CoversClass, CoversFunction, CoversMethod, Test};
 use PHPUnit\Framework\TestCase;
-use Webify\Base\Infrastructure\Contract\{ExtensionInterface, ServiceProviderInterface};
+use Webify\Base\Infrastructure\Contract\Extension\ExtensionInterface;
+use Webify\Base\Infrastructure\Contract\Provider\ServiceInterface;
 use Webify\User\Infrastructure\Extension\UserExtension;
-use Webify\User\Infrastructure\Provider\UserService;
+use Webify\User\Infrastructure\Provider\Service;
 
 use function dirname;
 
@@ -139,15 +140,14 @@ final class UserExtensionTest extends TestCase
 		$providers = $this->extension->getProviders();
 
 		$this->assertCount(1, $providers);
-		$this->assertInstanceOf(UserService::class, $providers[0]);
+		$this->assertInstanceOf(Service::class, $providers[0]);
 	}
 
 	/**
 	 * Whatever is returned must be usable by the container, so guard the shape of the list.
 	 *
-	 * The contract admits either provider interface, and the container builder only
-	 * registers definitions from the plain service provider — so that is the one the
-	 * list is asserted against.
+	 * Every entry has to be a service provider; anything else would be skipped by
+	 * the container builder and register no definitions at all.
 	 *
 	 * @see ExtensionInterface::getProviders()
 	 */
@@ -155,7 +155,7 @@ final class UserExtensionTest extends TestCase
 	public function testGetProvidersOnlyYieldsServiceProviderInstances(): void
 	{
 		$this->assertContainsOnlyInstancesOf(
-			ServiceProviderInterface::class,
+			ServiceInterface::class,
 			$this->extension->getProviders()
 		);
 	}
@@ -165,9 +165,8 @@ final class UserExtensionTest extends TestCase
 	 * provider that returned nothing would pass every test above while registering
 	 * no definitions at all.
 	 *
-	 * Mirrors how the container builder consumes the list: only the plain service
-	 * provider carries definitions, and a bootstrap provider is registered for its
-	 * side effects instead.
+	 * Mirrors how the container builder consumes the list: it asks every service
+	 * provider for its definitions.
 	 *
 	 * @see ExtensionInterface::getProviders()
 	 */
@@ -177,7 +176,7 @@ final class UserExtensionTest extends TestCase
 		$definitions = [];
 
 		foreach ($this->extension->getProviders() as $provider) {
-			if (!$provider instanceof ServiceProviderInterface) {
+			if (!$provider instanceof ServiceInterface) {
 				continue;
 			}
 

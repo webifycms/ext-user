@@ -16,12 +16,15 @@ namespace Webify\User\Context\Authentication\Application\Query\Session;
 use Webify\User\Context\Authentication\Domain\ValueObject\ChallengeSecretInterface;
 
 /**
- * Query class defines the contract for a query to find sessions by user.
+ * Finds every session that belongs to one user.
+ *
+ * A session is the record of one signed-in browser or device. Listing them lets a user see
+ * where they are signed in, and lets the site end a session they do not recognise.
  */
 interface FindSessionsByUserInterface
 {
 	/**
-	 * Finds all sessions by user.
+	 * Lists every session of this user, including the ones that have already ended.
 	 *
 	 * @param ChallengeSecretInterface $userId the identifier of the user whose sessions are to be found
 	 *
@@ -31,7 +34,7 @@ interface FindSessionsByUserInterface
 	public function find(ChallengeSecretInterface $userId): SessionCollection;
 
 	/**
-	 * Finds all active sessions for the user.
+	 * Lists only the sessions of this user that are still live.
 	 *
 	 * @param ChallengeSecretInterface $userId the identifier of the user whose active sessions are to be found
 	 *

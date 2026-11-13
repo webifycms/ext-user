@@ -19,31 +19,35 @@ use Webify\User\Context\Identity\Domain\ValueObject\UserEmail;
 use Webify\User\Domain\ValueObject\UserId;
 
 /**
- * UserRepositoryInterface defines the contract for a user repository.
+ * Where user accounts are kept and looked up.
+ *
+ * The part of the code that owns user accounts says what it needs done with them; the part
+ * that actually stores them lives elsewhere and only has to follow this contract.
  */
 interface UserRepositoryInterface
 {
 	/**
-	 * Retrieves an entity based on the provided unique UserId.
+	 * Finds the account with this id.
 	 *
 	 * @throws UserNotFoundException if the user is not found
 	 */
 	public function getById(UserId $id): User;
 
 	/**
-	 * Retrieves an entity based on the provided unique UserEmail.
+	 * Finds the account with this email address.
 	 *
 	 * @throws UserNotFoundException if the user is not found
 	 */
 	public function getByEmail(UserEmail $email): User;
 
 	/**
-	 * Checks if a user with the given email already exists.
+	 * Reports whether any account already uses this email address, so that a second account
+	 * can be refused before it is created.
 	 */
 	public function isExists(UserEmail $email): bool;
 
 	/**
-	 * Persists the given user entity to the underlying storage.
+	 * Saves the account so that it can be found again later.
 	 *
 	 * @param User $user the user entity to be persisted
 	 */

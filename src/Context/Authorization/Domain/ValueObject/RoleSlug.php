@@ -16,21 +16,23 @@ namespace Webify\User\Context\Authorization\Domain\ValueObject;
 use Webify\User\Context\Authorization\Domain\Exception\InvalidRoleSlugException;
 
 /**
- * Role slug value object.
+ * The short name of a role, written as `vendor.slug`.
+ *
+ * A slug is the lowercase name a thing is known by in web addresses, for example
+ * `acme.site-editor`. The part before the dot is the vendor — the organisation or extension
+ * that owns the role — so two vendors can use the same role name without running into each
+ * other.
  */
 final readonly class RoleSlug
 {
 	/**
-	 * Slug pattern format:
-	 * - Must be lowercase.
-	 * - Must contain only letters, numbers, and hyphens.
-	 * - Must not start or end with a hyphen.
-	 * - Must not contain consecutive hyphens.
+	 * The shape each part of the slug has to be in: lowercase letters, numbers and single
+	 * hyphens, with no hyphen at the start or the end and no two hyphens in a row.
 	 */
 	private const string PATTERN_FORMAT = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
 	/**
-	 * The closed constructor enforces to use factory methods to initiate this object.
+	 * A slug is made of two parts, and both of them have to be in the allowed shape.
 	 */
 	final public function __construct(
 		private string $vendor,
@@ -41,16 +43,13 @@ final readonly class RoleSlug
 		}
 	}
 
-	/**
-	 * Converts the object to its string representation.
-	 */
 	public function __toString(): string
 	{
 		return $this->vendor . '.' . $this->slug;
 	}
 
 	/**
-	 * Factory method to create a slug value object from a string.
+	 * Splits a `vendor.slug` string into its two parts.
 	 *
 	 * @throws InvalidRoleSlugException if the slug did not have the dot separator
 	 */
@@ -65,25 +64,17 @@ final readonly class RoleSlug
 		return new self($vendor, $slug);
 	}
 
-	/**
-	 * Returns the vendor part of the slug.
-	 */
 	public function getVendor(): string
 	{
 		return $this->vendor;
 	}
 
-	/**
-	 * Returns the slug part of the slug.
-	 */
 	public function getSlug(): string
 	{
 		return $this->slug;
 	}
 
 	/**
-	 * Converts the object to its native string representation.
-	 *
 	 * @return array{vendor: string, slug: string}
 	 */
 	public function toNative(): array
@@ -94,20 +85,13 @@ final readonly class RoleSlug
 		];
 	}
 
-	/**
-	 * Compares the current object with another instance for equality.
-	 *
-	 * @param RoleSlug $other the instance to compare with the current object
-	 *
-	 * @return bool true if both instances are considered equal, false otherwise
-	 */
 	public function equals(self $other): bool
 	{
 		return $this->toNative() === $other->toNative();
 	}
 
 	/**
-	 * Validates the value against a predefined format pattern.
+	 * Checks that both parts of the slug are in the allowed shape.
 	 */
 	private function isValid(): bool
 	{

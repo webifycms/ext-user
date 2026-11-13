@@ -19,8 +19,6 @@ use Webify\User\Context\Identity\Domain\Exception\InvalidUserEmailException;
 use Webify\User\Context\Identity\Domain\ValueObject\UserEmail;
 
 /**
- * UserEmailTest tests the functionality of the UserEmail value object.
- *
  * @internal
  */
 #[CoversClass(UserEmail::class)]

@@ -18,12 +18,13 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Thrown when the user's current password is not strong enough.
+ * Thrown when a password does not meet the strength rules.
  */
 final class WeakPasswordException extends DomainException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -36,8 +37,6 @@ final class WeakPasswordException extends DomainException implements Translatabl
 	}
 
 	/**
-	 * Creates an exception indicating that the provided password is too short.
-	 *
 	 * @param int $minLength the minimum required length for the password
 	 */
 	public static function tooShort(int $minLength): self
@@ -49,8 +48,6 @@ final class WeakPasswordException extends DomainException implements Translatabl
 	}
 
 	/**
-	 * Creates an exception for passwords that exceed the maximum allowed length.
-	 *
 	 * @param int $maxLength the maximum permitted length for the password
 	 */
 	public static function tooLong(int $maxLength): self
@@ -61,9 +58,6 @@ final class WeakPasswordException extends DomainException implements Translatabl
 		);
 	}
 
-	/**
-	 * Creates an instance of this exception indicating that the password is missing an uppercase letter.
-	 */
 	public static function missingUppercase(): self
 	{
 		return new self(
@@ -72,9 +66,6 @@ final class WeakPasswordException extends DomainException implements Translatabl
 		);
 	}
 
-	/**
-	 * Creates an instance of this exception indicating that the password is missing an lowercase letter.
-	 */
 	public static function missingLowercase(): self
 	{
 		return new self(
@@ -83,9 +74,6 @@ final class WeakPasswordException extends DomainException implements Translatabl
 		);
 	}
 
-	/**
-	 * Creates an instance of this exception indicating that the password is missing a digit.
-	 */
 	public static function missingDigit(): self
 	{
 		return new self(
@@ -94,9 +82,6 @@ final class WeakPasswordException extends DomainException implements Translatabl
 		);
 	}
 
-	/**
-	 * Creates an instance of this exception indicating that the password is missing a special character.
-	 */
 	public static function missingSpecialChar(): self
 	{
 		return new self(

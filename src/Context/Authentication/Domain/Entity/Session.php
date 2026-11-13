@@ -21,16 +21,16 @@ use Webify\User\Context\Authentication\Domain\ValueObject\{AccessToken, RefreshT
 use Webify\User\Domain\ValueObject\UserId;
 
 /**
- * Session aggregate root.
+ * One signed-in person's visit to the site.
  *
- * Represents the lifecycle of a single authenticated user session. A Session holds an AccessToken,
- * a RefreshToken, a reference to the authenticated user, and optional expiry. It encapsulates
- * the business rules around token rotation and session expiry.
+ * A session holds the two tokens that keep the person signed in — one used on every request
+ * and one used to renew the first — along with the user it belongs to and the moment it runs
+ * out. It also holds the rules about when a session may be renewed and when it is finished.
  */
 final class Session extends AggregateRoot
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this aggregate root.
+	 * Only `open()` builds a session, so a session always starts out usable and not yet ended.
 	 *
 	 * @param SessionId    $id           unique session identifier
 	 * @param UserId       $userId       user's identifier
@@ -50,56 +50,41 @@ final class Session extends AggregateRoot
 		private bool $revoked = false
 	) {}
 
-	/**
-	 * Get the ID.
-	 */
 	public function getId(): SessionId
 	{
 		return $this->id;
 	}
 
-	/**
-	 * Get the user ID.
-	 */
 	public function getUserId(): UserId
 	{
 		return $this->userId;
 	}
 
-	/**
-	 * Get the access token.
-	 */
 	public function getAccessToken(): AccessToken
 	{
 		return $this->accessToken;
 	}
 
-	/**
-	 * Get the refresh token.
-	 */
 	public function getRefreshToken(): RefreshToken
 	{
 		return $this->refreshToken;
 	}
 
-	/**
-	 * Get the expiration date of the session.
-	 */
 	public function getExpiresAt(): DateTime
 	{
 		return $this->expiresAt;
 	}
 
-	/**
-	 * Get the creation date of the session.
-	 */
 	public function getCreatedAt(): DateTime
 	{
 		return $this->createdAt;
 	}
 
 	/**
-	 * Refresh the session with new access and refresh tokens and extend expiry.
+	 * Gives the session a new pair of tokens and pushes the end time further out.
+	 *
+	 * A session that has expired or been ended cannot be renewed, because renewing it would
+	 * hand a fresh token to someone who should no longer have one.
 	 */
 	public function refresh(AccessToken $newAccessToken, RefreshToken $newRefreshToken, DateTime $newExpireAt): void
 	{
@@ -122,11 +107,11 @@ final class Session extends AggregateRoot
 	}
 
 	/**
-	 * Revoke the session.
+	 * Ends the session straight away.
 	 */
 	public function revoke(): void
 	{
-		// Prevent revocation if the session has already been revoked (idempotent behaviour).
+		// Ending an already ended session does nothing, so a repeated request is harmless.
 		if ($this->revoked) {
 			return;
 		}
@@ -144,7 +129,7 @@ final class Session extends AggregateRoot
 	}
 
 	/**
-	 * Check if the session has expired.
+	 * Whether the session has run out of time.
 	 */
 	public function isExpired(): bool
 	{
@@ -152,7 +137,7 @@ final class Session extends AggregateRoot
 	}
 
 	/**
-	 * Check if the session is active.
+	 * Whether the session can still be used: it has neither run out of time nor been ended.
 	 */
 	public function isActive(): bool
 	{
@@ -160,7 +145,7 @@ final class Session extends AggregateRoot
 	}
 
 	/**
-	 * Check if the session has been revoked.
+	 * Whether the session has been ended early.
 	 */
 	public function isRevoked(): bool
 	{
@@ -168,7 +153,7 @@ final class Session extends AggregateRoot
 	}
 
 	/**
-	 * Open a new session with the provided details.
+	 * Starts a session for a user who has just signed in.
 	 *
 	 * @param SessionId    $id           the unique identifier for the session
 	 * @param UserId       $userId       the user's unique identifier

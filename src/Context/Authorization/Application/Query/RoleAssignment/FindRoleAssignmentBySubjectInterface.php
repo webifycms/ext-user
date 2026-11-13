@@ -16,12 +16,12 @@ namespace Webify\User\Context\Authorization\Application\Query\RoleAssignment;
 use Webify\User\Context\Authorization\Domain\ValueObject\SubjectId;
 
 /**
- * Query class defines the contract for a query to find role assignments by subject.
+ * Finds every role assignment given to one subject.
  */
 interface FindRoleAssignmentBySubjectInterface
 {
 	/**
-	 * Retrieves a collection of role assignments associated with a specific subject identifier.
+	 * Lists every assignment this subject has.
 	 *
 	 * @param SubjectId $subjectId the unique identifier of the subject
 	 *

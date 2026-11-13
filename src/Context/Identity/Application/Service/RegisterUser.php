@@ -23,16 +23,13 @@ use Webify\User\Context\Identity\Domain\ValueObject\{DisplayName, UserEmail};
 use Webify\User\Domain\ValueObject\{PasswordHash, UserId};
 
 /**
- * RegisterUser service handles the user registering process.
+ * Creates a new user account.
  *
- * Encapsulate the use case of registering a new user. Orchestrates email uniqueness validation,
- * password hashing, user entity creation, persistence, and event publishing.
+ * This is the only place an account is put together, so all the checks happen here and in
+ * the right order, before anything is written down.
  */
 final readonly class RegisterUser
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private PasswordHasherInterface $passwordHasher,
 		private UserRepositoryInterface $repository,
@@ -43,7 +40,15 @@ final readonly class RegisterUser
 	) {}
 
 	/**
-	 * Registers a new user with the provided email and password.
+	 * Creates a new account from the details a person gave.
+	 *
+	 * 1. The email address is checked, so no second account can be created for it.
+	 * 2. The password is checked against the strength rules, so a weak one is refused.
+	 * 3. The password is hashed, so the plain version is never stored.
+	 * 4. The account is created and saved, then the events it recorded are published.
+	 *
+	 * Without the first two steps a signup could produce a duplicate address or a password
+	 * that is easy to guess.
 	 *
 	 * @param string $email       the email of the user to register
 	 * @param string $password    the password of the user to register

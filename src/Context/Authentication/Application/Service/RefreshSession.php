@@ -20,35 +20,36 @@ use Webify\User\Context\Authentication\Domain\Repository\SessionRepositoryInterf
 use Webify\User\Context\Authentication\Domain\ValueObject\{AccessToken, RefreshToken};
 
 /**
- * RefreshSession domain service handles the refreshing of the session.
+ * Extends a session that is still valid.
  *
- * Encapsulate the use case of exchanging a valid RefreshToken for a new token pair, extending
- * the session. The old tokens are invalidated atomically by replacing them inside the same
- * AuthSession aggregate.
+ * The person hands over the token they were given when they signed in, and gets a new pair of
+ * tokens back. The old pair stops working at the same moment, so a stolen token cannot be
+ * used once the real person has refreshed.
  */
 final readonly class RefreshSession
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private SessionRepositoryInterface $repository,
 		private DomainEventPublisherInterface $eventPublisher
 	) {}
 
 	/**
-	 * Refreshes the session by generating a new access token and refresh token, then updates the session
-	 * with the provided expiration date.
+	 * Gives the session a new pair of tokens and pushes the end time further out.
+	 *
+	 * 1. The session is found by the token that was handed over.
+	 * 2. The session is given a fresh pair of tokens and the new end time. A session that has
+	 *    expired or been ended refuses this.
+	 * 3. The session is saved and the events it recorded are published.
 	 *
 	 * @param string            $token     the refresh token used to identify the session
 	 * @param DateTimeImmutable $expiresAt the new expiration date for the session
 	 */
 	public function refresh(string $token, DateTimeImmutable $expiresAt): void
 	{
-		// If session is not found, throw an exception itself
+		// A token that matches no session is refused here.
 		$session = $this->repository->getByRefreshToken(RefreshToken::fromString($token));
 
-		// If the session is expired or revoked, throw an exception itself
+		// A session that has expired or been ended refuses to be renewed here.
 		$session->refresh(AccessToken::generate(), RefreshToken::generate(), DateTime::fromNative($expiresAt));
 		$this->repository->persist($session);
 		$this->eventPublisher->publish(...$session->getDomainEvents());

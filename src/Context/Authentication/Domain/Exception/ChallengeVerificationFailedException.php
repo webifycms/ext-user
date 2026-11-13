@@ -18,12 +18,14 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Thrown when an authentication challenge fails to verify.
+ * Thrown when a challenge cannot be checked, because it has expired, has already been
+ * used, or because too many wrong attempts were made.
  */
 final class ChallengeVerificationFailedException extends DomainException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +37,6 @@ final class ChallengeVerificationFailedException extends DomainException impleme
 		parent::__construct($message);
 	}
 
-	/**
-	 * Factory method to create an exception for an expired verification code or token supplied by the user.
-	 */
 	public static function forExpired(string $type): ChallengeVerificationFailedException
 	{
 		return new self(
@@ -50,9 +49,6 @@ final class ChallengeVerificationFailedException extends DomainException impleme
 		);
 	}
 
-	/**
-	 * Factory method to create an exception for an already verified code or token supplied by the user.
-	 */
 	public static function forAlreadyVerified(string $type): ChallengeVerificationFailedException
 	{
 		return new self(
@@ -65,9 +61,6 @@ final class ChallengeVerificationFailedException extends DomainException impleme
 		);
 	}
 
-	/**
-	 * Factory method to create an exception for maximum attempts reached.
-	 */
 	public static function forMaximumAttempts(string $type): ChallengeVerificationFailedException
 	{
 		return new self(

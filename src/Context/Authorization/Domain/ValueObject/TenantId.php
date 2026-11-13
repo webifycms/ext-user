@@ -17,12 +17,12 @@ use Webify\Base\Domain\ValueObject\AggregateId;
 use Webify\User\Context\Authorization\Domain\Exception\InvalidTenantIdException;
 
 /**
- * Tenant ID value object.
+ * The identifier of one organisation sharing the installation.
  */
 final readonly class TenantId extends AggregateId
 {
 	/**
-	 * Throws an exception if the value is not valid.
+	 * Called by the parent when the text is not a valid id.
 	 *
 	 * @throws InvalidTenantIdException
 	 */

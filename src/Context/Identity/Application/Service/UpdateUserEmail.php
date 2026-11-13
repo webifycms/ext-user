@@ -20,16 +20,13 @@ use Webify\User\Context\Identity\Domain\ValueObject\UserEmail;
 use Webify\User\Domain\ValueObject\UserId;
 
 /**
- * UpdateUserEmail service handles the user email update process.
+ * Changes the email address on a user account.
  *
- * Encapsulate the use case of changing a user's email address. Validates that the new email
- * is not already taken before updating.
+ * The new address is checked before the change is made, so an address that is already in use
+ * cannot quietly take over an account.
  */
 final readonly class UpdateUserEmail
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private EmailMustBeUnique $emailMustBeUnique,
 		private UserRepositoryInterface $repository,
@@ -37,7 +34,14 @@ final readonly class UpdateUserEmail
 	) {}
 
 	/**
-	 * Updates a user's password after verifying the current password.
+	 * Points the account at a new email address.
+	 *
+	 * 1. The account is looked up by its id.
+	 * 2. The new address is checked, so it cannot be one that another account already uses.
+	 * 3. The account is changed and saved, then the events it recorded are published.
+	 *
+	 * Without step 2 two accounts could end up sharing one address, and the site would have
+	 * no way of telling which account a sign-in belongs to.
 	 *
 	 * @param string $userId       the unique identifier of the user
 	 * @param string $newUserEmail the user's new email for change

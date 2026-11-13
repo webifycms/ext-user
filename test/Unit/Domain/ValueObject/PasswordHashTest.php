@@ -19,8 +19,6 @@ use Webify\User\Domain\Exception\InvalidPasswordHashException;
 use Webify\User\Domain\ValueObject\PasswordHash;
 
 /**
- * PasswordHashTest tests the functionality of the HashedPassword value object.
- *
  * @internal
  */
 #[CoversClass(PasswordHash::class)]

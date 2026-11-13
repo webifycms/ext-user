@@ -18,20 +18,16 @@ use Webify\Base\Domain\Exception\AccessDeniedException;
 use Webify\User\Context\Authorization\Domain\Service\Authorization;
 
 /**
- * CheckAccess is the implementation of the `CheckAccessInterface` that uses the
- * `AuthorizationInterface` to check access permissions.
+ * Answers whether a person may do something, and stops the action when they may not.
  */
 final readonly class CheckAccess
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private Authorization $authorization
 	) {}
 
 	/**
-	 * Checks if the given subject has permission to perform the specified action on the resource.
+	 * Reports whether the subject may perform the action on the resource.
 	 *
 	 * @param string                        $action   the action being performed
 	 * @param AuthorizableSubjectInterface  $subject  the subject performing the action
@@ -48,8 +44,10 @@ final readonly class CheckAccess
 	}
 
 	/**
-	 * Checks if the given subject has permission to perform the specified action on the resource,
-	 * and throws an `AccessDeniedException` if access is denied.
+	 * Stops the action unless the subject is allowed to perform it.
+	 *
+	 * The error that is raised names the action, the subject and the resource, so the log
+	 * says what was refused.
 	 *
 	 * @param string                        $action   the action being performed
 	 * @param AuthorizableSubjectInterface  $subject  the subject performing the action

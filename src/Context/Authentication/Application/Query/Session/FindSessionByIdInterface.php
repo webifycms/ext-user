@@ -16,12 +16,12 @@ namespace Webify\User\Context\Authentication\Application\Query\Session;
 use Webify\User\Context\Authentication\Domain\ValueObject\SessionId;
 
 /**
- * Query class defines the contract for a query to find a session by its identifier.
+ * Finds the session with a given id.
  */
 interface FindSessionByIdInterface
 {
 	/**
-	 * Finds a session by its identifier.
+	 * Finds the session with this id, if there is one.
 	 *
 	 * @param SessionId $id the identifier of the session to find
 	 *

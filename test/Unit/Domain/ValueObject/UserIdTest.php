@@ -19,17 +19,12 @@ use Webify\User\Domain\Exception\InvalidUserIdException;
 use Webify\User\Domain\ValueObject\UserId;
 
 /**
- * UserIdTest tests the functionality of the UserId value object.
- *
  * @internal
  */
 #[CoversClass(UserId::class)]
 #[CoversMethod(UserId::class, 'fromString')]
 final class UserIdTest extends TestCase
 {
-	/**
-	 * Tests the creation of a valid user ID from a string.
-	 */
 	#[Test]
 	public function testCreateValidUserId(): void
 	{
@@ -38,9 +33,6 @@ final class UserIdTest extends TestCase
 		$this->assertInstanceOf(UserId::class, $userId);
 	}
 
-	/**
-	 * Test user ID with an invalid format.
-	 */
 	#[Test]
 	public function testInvalidUserIdFormatThrowsException(): void
 	{

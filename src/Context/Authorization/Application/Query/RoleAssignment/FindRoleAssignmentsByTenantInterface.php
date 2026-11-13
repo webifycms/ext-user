@@ -16,12 +16,12 @@ namespace Webify\User\Context\Authorization\Application\Query\RoleAssignment;
 use Webify\User\Context\Authorization\Domain\ValueObject\TenantId;
 
 /**
- * Query class defines the contract for a query to find role assignments by tenant.
+ * Finds every role assignment that applies within one organisation.
  */
 interface FindRoleAssignmentsByTenantInterface
 {
 	/**
-	 * Retrieves a collection of role assignment read models associated with a specific tenant.
+	 * Lists every assignment that applies within this organisation.
 	 *
 	 * @param TenantId $tenantId the identifier of the tenant
 	 *

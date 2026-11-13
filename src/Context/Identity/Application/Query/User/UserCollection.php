@@ -16,7 +16,7 @@ namespace Webify\User\Context\Identity\Application\Query\User;
 use Webify\Base\Contract\Collection\Collection;
 
 /**
- * Collection class for User-read models.
+ * A list of user read models.
  *
  * @extends Collection<User>
  */

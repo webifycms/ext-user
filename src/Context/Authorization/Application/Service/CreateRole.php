@@ -22,20 +22,16 @@ use Webify\User\Context\Authorization\Domain\Repository\RoleRepositoryInterface;
 use Webify\User\Context\Authorization\Domain\ValueObject\{Permission, RoleId, RoleName, RoleSlug};
 
 /**
- * CrateRole service handles the creation of a new role.
+ * Creates a new role.
  *
- * Encapsulate the use case of defining a new role and its initial set of permissions.
- * The slug is derived automatically from the name if not provided explicitly, ensuring uniqueness and consistency.
- * This service is the entry point for both framework-defined default roles (seeded at installation time)
- * and extension-defined roles (registered during extension activation).
+ * The short name of the role is built from the vendor and the name of the role, so two
+ * vendors can use the same role name without running into each other.
  *
- * Attempting to create a role with a duplicate slug must fail with a clear exception rather than silently overwriting.
+ * This is the way in for both the roles the application installs for itself and the roles an
+ * extension adds.
  */
 final readonly class CreateRole
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private SlugifyInterface $slugify,
 		private UlidGeneratorInterface $idGenerator,
@@ -45,7 +41,15 @@ final readonly class CreateRole
 	) {}
 
 	/**
-	 * Creates a new role with the specified name and permissions.
+	 * Creates a role with the given name and permissions.
+	 *
+	 * 1. The name is turned into a value that cannot be wrong, and the permissions are
+	 *    turned into the list the role keeps.
+	 * 2. The short name of the role is built from the vendor and the name, in the form
+	 *    `vendor.slug`.
+	 * 3. A role with that short name is refused, because otherwise a second role would
+	 *    quietly take the place of the first.
+	 * 4. The role is created and saved, then the events it recorded are published.
 	 *
 	 * @param string $name the name of the role
 	 * @param array<int, array{
@@ -79,7 +83,7 @@ final readonly class CreateRole
 	}
 
 	/**
-	 * Creates a PermissionCollection from an array of permissions.
+	 * Turns the permissions as they were given into the list the role keeps.
 	 *
 	 * @param array<int, array{
 	 *     scope: string,

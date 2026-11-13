@@ -14,24 +14,25 @@ declare(strict_types=1);
 namespace Webify\User\Context\Authentication\Domain\ValueObject;
 
 use Random\RandomException;
-use Webify\User\Context\Authentication\Domain\Exception\{ChallengeCodeGenerationFailedException, InvalidChallengeCodeException};
+use Webify\User\Context\Authentication\Domain\Exception\{
+	ChallengeCodeGenerationFailedException,
+	InvalidChallengeCodeException,
+};
 
 /**
- * Challenge code value object.
- *
- * Represents a 6-digit numeric code used for authentication challenges.
+ * A short code, six digits long, that a person types in to prove they are who they say they
+ * are.
  */
 final readonly class ChallengeCode implements ChallengeSecretInterface
 {
 	/**
-	 * The length of the challenge code.
+	 * How many digits the code has.
 	 */
 	private const int LENGTH = 6;
 
 	/**
-	 * Private constructor enforces the use of the factory methods.
-	 * 1. Validates the provided value.
-	 * 2. Throws an exception if the value is invalid.
+	 * Only the factory methods below build this, so every code is checked before it is
+	 * accepted.
 	 */
 	private function __construct(
 		private string $value
@@ -41,32 +42,23 @@ final readonly class ChallengeCode implements ChallengeSecretInterface
 		}
 	}
 
-	/**
-	 * Converts the object into its string representation.
-	 */
 	public function __toString(): string
 	{
 		return $this->value;
 	}
 
-	/**
-	 * Creates an instance of the class from a native string value.
-	 */
 	public static function fromNative(string $value): self
 	{
 		return new self(str_pad($value, self::LENGTH, '0', STR_PAD_LEFT));
 	}
 
-	/**
-	 * Creates an instance of the class from a string representation.
-	 */
 	public static function fromString(string $value): self
 	{
 		return new self($value);
 	}
 
 	/**
-	 * Generates a new challenge code.
+	 * Makes a new random code.
 	 */
 	public static function generate(): self
 	{
@@ -84,17 +76,11 @@ final readonly class ChallengeCode implements ChallengeSecretInterface
 		return new self($code);
 	}
 
-	/**
-	 * Checks if the current challenge code is equal to another challenge code.
-	 */
 	public function equals(self $other): bool
 	{
 		return $this->value === $other->value;
 	}
 
-	/**
-	 * Converts the object into its native string representation.
-	 */
 	public function toNative(): string
 	{
 		return $this->value;
@@ -113,7 +99,7 @@ final readonly class ChallengeCode implements ChallengeSecretInterface
 	}
 
 	/**
-	 * Validates the challenge code.
+	 * Decides whether the value is a code that may be used.
 	 */
 	private function isValid(): bool
 	{

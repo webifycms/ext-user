@@ -14,13 +14,13 @@ declare(strict_types=1);
 namespace Webify\User\Context\Authentication\Application\Query\Session;
 
 /**
- * Session read model.
+ * A plain summary of a session, made for reading rather than for changing.
+ *
+ * It holds only what a list of signed-in devices needs, and it cannot be altered once it has
+ * been made.
  */
 final readonly class Session
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		public string $id,
 		public string $userId,

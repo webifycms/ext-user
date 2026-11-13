@@ -18,12 +18,13 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Thrown when the session is not found.
+ * Thrown when no session matches the id or token that was given.
  */
 final class SessionNotFoundException extends RuntimeException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +36,6 @@ final class SessionNotFoundException extends RuntimeException implements Transla
 		parent::__construct($message);
 	}
 
-	/**
-	 * Creates a new instance of SessionNotFoundException for the given session ID.
-	 */
 	public static function forId(string $id): SessionNotFoundException
 	{
 		return new self(
@@ -50,9 +48,6 @@ final class SessionNotFoundException extends RuntimeException implements Transla
 		);
 	}
 
-	/**
-	 * Creates a new instance of SessionNotFoundException for the given access token.
-	 */
 	public static function forAccessToken(string $token): SessionNotFoundException
 	{
 		return new self(
@@ -65,9 +60,6 @@ final class SessionNotFoundException extends RuntimeException implements Transla
 		);
 	}
 
-	/**
-	 * Creates a new instance of SessionNotFoundException for the given refresh token.
-	 */
 	public static function forRefreshToken(string $token): SessionNotFoundException
 	{
 		return new self(

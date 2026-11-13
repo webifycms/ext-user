@@ -17,14 +17,12 @@ use Webify\Base\Domain\ValueObject\AggregateId;
 use Webify\User\Context\Authentication\Domain\Exception\InvalidChallengeIdException;
 
 /**
- * Challenge ID value object.
- *
- * Define a typed identity for an authentication challenge.
+ * The identifier of a single authentication challenge.
  */
 final readonly class ChallengeId extends AggregateId
 {
 	/**
-	 * Throws an exception for an invalid challenge ID.
+	 * Called by the parent when the text is not a valid challenge id.
 	 *
 	 * @throws InvalidChallengeIdException
 	 */

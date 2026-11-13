@@ -15,18 +15,34 @@ namespace Webify\User\Context\Identity\Domain\Entity;
 
 use Webify\Base\Domain\Entity\AggregateRoot;
 use Webify\Base\Domain\ValueObject\DateTime;
-use Webify\User\Context\Identity\Domain\Event\{UserDisplayNameWasChanged, UserEmailWasChanged, UserPasswordWasChanged, UserWasActivated, UserWasDeactivated, UserWasRegistered};
-use Webify\User\Context\Identity\Domain\Exception\{UserAlreadyActivatedException, UserAlreadyDeactivatedException, UserCannotBeDeactivatedException};
+use Webify\User\Context\Identity\Domain\Event\{
+	UserDisplayNameWasChanged,
+	UserEmailWasChanged,
+	UserPasswordWasChanged,
+	UserWasActivated,
+	UserWasDeactivated,
+	UserWasRegistered,
+};
+use Webify\User\Context\Identity\Domain\Exception\{
+	UserAlreadyActivatedException,
+	UserAlreadyDeactivatedException,
+	UserCannotBeDeactivatedException,
+};
 use Webify\User\Context\Identity\Domain\ValueObject\{DisplayName, UserEmail};
 use Webify\User\Domain\ValueObject\{PasswordHash, UserId, UserStatus};
 
 /**
- * User aggregate root.
+ * A user account, and everything that belongs to it.
+ *
+ * An account is brought into being by `register()` and from then on only changes through
+ * the methods on this class. Each change records an event, so other parts of the system can
+ * react to it, and the account remembers when it was created and when it was last changed.
  */
 final class User extends AggregateRoot
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this aggregate root.
+	 * Only `register()` builds an account, so an account can never appear without the values
+	 * it needs.
 	 *
 	 * @param UserId       $id           the unique identifier for the user
 	 * @param UserEmail    $email        the email address of the user
@@ -46,64 +62,46 @@ final class User extends AggregateRoot
 		private UserStatus $status = UserStatus::Inactive
 	) {}
 
-	/**
-	 * Get the ID.
-	 */
 	public function getId(): UserId
 	{
 		return $this->id;
 	}
 
-	/**
-	 * Get the email.
-	 */
 	public function getEmail(): UserEmail
 	{
 		return $this->email;
 	}
 
-	/**
-	 * Get the password hash.
-	 */
 	public function getPasswordHash(): PasswordHash
 	{
 		return $this->passwordHash;
 	}
 
-	/**
-	 * Get the display name.
-	 */
 	public function getDisplayName(): DisplayName
 	{
 		return $this->displayName;
 	}
 
-	/**
-	 * Get the creation datetime.
-	 */
 	public function getCreatedAt(): DateTime
 	{
 		return $this->createdAt;
 	}
 
-	/**
-	 * Get the updated datetime.
-	 */
 	public function getUpdatedAt(): DateTime
 	{
 		return $this->updatedAt;
 	}
 
-	/**
-	 * Check if the user is active.
-	 */
 	public function getStatus(): UserStatus
 	{
 		return $this->status;
 	}
 
 	/**
-	 * Activate the user.
+	 * Makes the account usable.
+	 *
+	 * Nobody can sign in until their account has been activated, so this is the step that
+	 * turns a freshly registered account into one that a person may use.
 	 *
 	 * @throws UserAlreadyActivatedException if the user is already active
 	 */
@@ -126,7 +124,11 @@ final class User extends AggregateRoot
 	}
 
 	/**
-	 * Deactivate the user.
+	 * Closes the account.
+	 *
+	 * Only an account that is currently active can be closed, so closing an account that was
+	 * never activated, or closing one that was closed before, is refused rather than allowed
+	 * to quietly do nothing.
 	 *
 	 * @throws UserAlreadyDeactivatedException  if the user is already deactivated
 	 * @throws UserCannotBeDeactivatedException if the user is not in activate state
@@ -154,7 +156,10 @@ final class User extends AggregateRoot
 	}
 
 	/**
-	 * Change the email address of the user.
+	 * Sets a new email address for the account.
+	 *
+	 * The previous address travels along with the event, so a notice can be sent to the old
+	 * address and a person can be told that their sign-in address has moved.
 	 */
 	public function changeEmail(UserEmail $email): void
 	{
@@ -173,7 +178,9 @@ final class User extends AggregateRoot
 	}
 
 	/**
-	 * Change the password of the user.
+	 * Stores a new password for the account.
+	 *
+	 * Only the hash reaches this class; the plain password never gets this far.
 	 */
 	public function changePassword(PasswordHash $password): void
 	{
@@ -189,7 +196,10 @@ final class User extends AggregateRoot
 	}
 
 	/**
-	 * Change the display name of the user.
+	 * Sets a new display name for the account.
+	 *
+	 * Nothing happens when the new name is the same as the old one, so a name that has not
+	 * really changed produces no event and no notification.
 	 */
 	public function changeDisplayName(DisplayName $displayName): void
 	{
@@ -212,7 +222,10 @@ final class User extends AggregateRoot
 	}
 
 	/**
-	 * Register a new user.
+	 * Creates a new account.
+	 *
+	 * A new account starts out inactive, which means it has to be activated before anyone can
+	 * sign in with it.
 	 */
 	public static function register(
 		UserId $id,

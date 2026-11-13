@@ -18,19 +18,19 @@ use Webify\User\Context\Identity\Domain\Repository\UserRepositoryInterface;
 use Webify\User\Context\Identity\Domain\ValueObject\UserEmail;
 
 /**
- * Guard prevents against the user registration with existed registered email.
+ * Stops a second account from being created with an email address that is already in use.
  */
 final readonly class EmailMustBeUnique
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private UserRepositoryInterface $repository
 	) {}
 
 	/**
-	 * Guards against the registration of a user with an email that already exists.
+	 * Checks that no account already uses this email address.
+	 *
+	 * Without this check two accounts could share one address, and the site would have no way
+	 * of telling which of them a sign-in belongs to.
 	 *
 	 * @throws EmailMustBeUniqueException
 	 */
