@@ -21,7 +21,8 @@ use function password_hash;
 use function password_verify;
 
 /**
- * The implementation for the password hashing service.
+ * Turns a plain password into a hash, and checks a typed password against a hash that was
+ * stored earlier.
  */
 final readonly class PasswordHasher implements PasswordHasherInterface
 {

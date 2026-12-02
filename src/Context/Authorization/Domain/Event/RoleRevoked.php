@@ -17,13 +17,10 @@ use DateTimeImmutable;
 use Webify\Base\Domain\Event\DomainEventInterface;
 
 /**
- * Event that is triggered when a role was revoked.
+ * A role was taken away from a person, so the person no longer has what it allowed.
  */
 final readonly class RoleRevoked implements DomainEventInterface
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		public string $roleAssignmentId,
 		public string $roleId,

@@ -14,8 +14,9 @@ declare(strict_types=1);
 namespace Webify\User\Infrastructure\Extension;
 
 use Webify\Base\Domain\ValueObject\TemplatePath;
-use Webify\Base\Infrastructure\Contract\{AssetsProviderInterface, ExtensionInterface};
-use Webify\User\Infrastructure\Provider\UserService;
+use Webify\Base\Infrastructure\Contract\Extension\ExtensionInterface;
+use Webify\Base\Infrastructure\Contract\Provider\AssetsInterface;
+use Webify\User\Infrastructure\Provider\Service as ServiceProvider;
 
 /**
  * The user extension.
@@ -27,9 +28,6 @@ final readonly class UserExtension implements ExtensionInterface
 	 */
 	private string $rootPath;
 
-	/**
-	 * The constructor.
-	 */
 	public function __construct()
 	{
 		$this->rootPath = dirname(__DIR__, 3);
@@ -54,10 +52,18 @@ final readonly class UserExtension implements ExtensionInterface
 	/**
 	 * {@inheritDoc}
 	 */
+	public function getBootstrappers(): array
+	{
+		return [];
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function getProviders(): array
 	{
 		return [
-			new UserService(),
+			new ServiceProvider(),
 		];
 	}
 
@@ -88,7 +94,15 @@ final readonly class UserExtension implements ExtensionInterface
 	/**
 	 * {@inheritDoc}
 	 */
-	public function getAssetsProvider(): ?AssetsProviderInterface
+	public function getRootPath(): string
+	{
+		return $this->rootPath;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function getAssetsProvider(): ?AssetsInterface
 	{
 		return null;
 	}

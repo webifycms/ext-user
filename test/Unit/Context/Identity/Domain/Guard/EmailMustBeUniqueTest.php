@@ -21,8 +21,6 @@ use Webify\User\Context\Identity\Domain\Repository\UserRepositoryInterface;
 use Webify\User\Context\Identity\Domain\ValueObject\UserEmail;
 
 /**
- * EmailMustBeUniqueTest tests the functionality of the EmailMustBeUnique guard.
- *
  * @internal
  */
 #[CoversClass(EmailMustBeUnique::class)]

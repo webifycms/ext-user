@@ -17,13 +17,11 @@ use DateTimeImmutable;
 use Webify\Base\Domain\Event\DomainEventInterface;
 
 /**
- * Event that is triggered when permission revoked.
+ * A permission was taken away from a role, so the role no longer allows that thing.
  */
 final readonly class PermissionRevoked implements DomainEventInterface
 {
 	/**
-	 * The constructor.
-	 *
 	 * @param string            $roleId     the role ID
 	 * @param string            $roleName   the role name
 	 * @param string            $roleSlug   the role slug

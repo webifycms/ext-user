@@ -7,16 +7,16 @@
 # @author Mohammed Shifreen <mshifreen@gmail.com>
 
 includes:
-	- vendor/webifycms/dev-tools/phpstan-default.neon
-	- vendor/phpat/phpat/extension.neon
+	- ../vendor/webifycms/dev-tools/tools/phpstan-default.neon
+	- ../vendor/phpat/phpat/extension.neon
 
 parameters:
 	level: 10
 	paths:
-		- src
-		- test
+		- %currentWorkingDirectory%/src
+		- %currentWorkingDirectory%/test
 	excludePaths:
-		- vendor
+		- %currentWorkingDirectory%/vendor
 	reportUnmatchedIgnoredErrors: false
 
 services:

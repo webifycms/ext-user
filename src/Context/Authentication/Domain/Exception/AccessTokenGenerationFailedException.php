@@ -19,12 +19,13 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Exception thrown when a access token generation fails.
+ * Thrown when the token that keeps a person signed in could not be created.
  */
 final class AccessTokenGenerationFailedException extends RuntimeException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -38,9 +39,6 @@ final class AccessTokenGenerationFailedException extends RuntimeException implem
 		parent::__construct($message, 0, $previous);
 	}
 
-	/**
-	 * Factory method to initiate this with a default message.
-	 */
 	public static function create(Throwable $throwable): AccessTokenGenerationFailedException
 	{
 		return new self(

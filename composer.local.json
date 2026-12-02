@@ -55,10 +55,13 @@
     "sniff": [
       "php-cs-fixer fix --show-progress=dots --diff --dry-run"
     ],
+    "phpcs": [
+      "phpcs --standard=tools/phpcs.xml -p src test"
+    ],
     "test": [
       "phpunit test"
     ],
-    "code-check": ["@analyse", "@sniff"],
+    "code-check": ["@analyse", "@sniff", "@phpcs"],
     "code-format": [
       "php-cs-fixer fix --show-progress=dots"
     ]

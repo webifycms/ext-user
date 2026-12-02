@@ -17,13 +17,10 @@ use DateTimeImmutable;
 use Webify\Base\Domain\Event\DomainEventInterface;
 
 /**
- * The event that is triggered when a user was activated.
+ * A user account was activated, so the person may now sign in with it.
  */
 final readonly class UserWasActivated implements DomainEventInterface
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		public string $userId,
 		public string $email,

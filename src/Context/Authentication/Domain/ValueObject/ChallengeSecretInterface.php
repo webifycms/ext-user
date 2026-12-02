@@ -14,12 +14,15 @@ declare(strict_types=1);
 namespace Webify\User\Context\Authentication\Domain\ValueObject;
 
 /**
- * The challenge secret interface.
+ * The secret a person has to present to finish a challenge.
+ *
+ * A challenge may use a short code, a long token, or something else in future, so everything
+ * that checks a secret works against this one shape.
  */
 interface ChallengeSecretInterface
 {
 	/**
-	 * Verifies the challenge provided by the user against the stored challenge.
+	 * Checks the secret that was given against the one that was issued.
 	 */
 	public function verify(self $secret): bool;
 }

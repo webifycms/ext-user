@@ -21,23 +21,26 @@ use Webify\User\Context\Authentication\Domain\ValueObject\ChallengeSecretInterfa
 use Webify\User\Domain\ValueObject\UserId;
 
 /**
- * VerifyChallenge domain service verifies the challenge secret and updates the challenge state accordingly.
+ * Checks the secret a person sent back against the challenge that is waiting for them.
  *
- * It is the uniform second step for all challenge-based flows and responsible for handling
- * the challenge verification process, persisting the increment attempt counter.
+ * This is the same second step for every kind of challenge, so a new kind of challenge does
+ * not need its own checking code.
  */
 final readonly class VerifyChallenge
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private ChallengeRepositoryInterface $repository,
 		private DomainEventPublisherInterface $eventPublisher
 	) {}
 
 	/**
-	 * Verifies the challenge secret and updates the challenge state accordingly.
+	 * Checks the secret and saves the result.
+	 *
+	 * 1. The challenge waiting for this person is found.
+	 * 2. The secret is checked against it. A secret that does not match counts as one more
+	 *    wrong attempt.
+	 * 3. Either way the challenge is saved, so the number of attempts is remembered even when
+	 *    the check failed, and the events it recorded are published.
 	 *
 	 * @throws InvalidChallengeSecretException if the secret is invalid
 	 */
@@ -48,18 +51,18 @@ final readonly class VerifyChallenge
 		try {
 			$challenge->verify($secret);
 		} catch (InvalidChallengeSecretException $exception) {
-			// Persist the incremented attempt counter
+			// Save the extra attempt so that the count is remembered.
 			$this->flush($challenge);
 
 			throw $exception;
 		}
 
-		// If the secret is valid, persist the consumed state
+		// Save the challenge now that it has been used.
 		$this->flush($challenge);
 	}
 
 	/**
-	 * Persist the challenge entity and publish any associated events.
+	 * Saves the challenge and publishes the events it recorded.
 	 */
 	private function flush(Challenge $challenge): void
 	{

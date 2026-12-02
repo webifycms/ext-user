@@ -17,12 +17,12 @@ use Webify\Base\Domain\ValueObject\AggregateId;
 use Webify\User\Context\Authorization\Domain\Exception\InvalidRoleAssignmentIdException;
 
 /**
- * Role assignment ID value object.
+ * The identifier of a single role assignment.
  */
 final readonly class RoleAssignmentId extends AggregateId
 {
 	/**
-	 * Throws an exception if the value is not valid.
+	 * Called by the parent when the text is not a valid id.
 	 *
 	 * @throws InvalidRoleAssignmentIdException
 	 */

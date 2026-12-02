@@ -14,15 +14,15 @@ declare(strict_types=1);
 namespace Webify\User\Context\Authorization\Application\Query\RoleAssignment;
 
 /**
- * RoleAssignmentQueryInterface defines the contract for a role assignment query.
+ * Finds every role assignment.
  *
- * Defines methods for retrieving role assignments by their unique identifier, role ID, subject ID, or tenant ID.
- * And a method to retrieve all role assignments models as a collection.
+ * The result is a list of read models, which are plain summaries of the assignments that
+ * are safe to show in a list.
  */
 interface FindAllRoleAssignmentsInterface
 {
 	/**
-	 * Retrieves all role assignments.
+	 * Lists every role assignment.
 	 *
 	 * @return RoleAssignmentCollection a collection containing all role assignments
 	 */

@@ -18,14 +18,16 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Exception thrown when an invalid user id value is encountered.
+ * Thrown when the text given for a user id is not a valid one.
  *
- * This exception belongs to the shared kernel because `UserId` is shared by every context.
+ * It lives here, rather than in one part of the user code, because the user id is used by
+ * every part.
  */
 final class InvalidUserIdException extends InvalidArgumentException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -38,8 +40,6 @@ final class InvalidUserIdException extends InvalidArgumentException implements T
 	}
 
 	/**
-	 * Factory method to initiate an InvalidUserIdException with a default message.
-	 *
 	 * @param string $id the invalid user id value
 	 */
 	public static function forInvalidId(string $id): self

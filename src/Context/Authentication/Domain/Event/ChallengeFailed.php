@@ -17,13 +17,10 @@ use DateTimeImmutable;
 use Webify\Base\Domain\Event\DomainEventInterface;
 
 /**
- * The event that is triggered when an authentication challenge failed.
+ * A challenge that proves a person owns an email address could not be checked.
  */
 final readonly class ChallengeFailed implements DomainEventInterface
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		public string $challengeId,
 		public string $userId,

@@ -19,8 +19,6 @@ use Webify\User\Context\Identity\Domain\Exception\InvalidDisplayNameException;
 use Webify\User\Context\Identity\Domain\ValueObject\DisplayName;
 
 /**
- * DisplayNameTest tests the functionality of the DisplayName value object.
- *
  * @internal
  */
 #[CoversClass(DisplayName::class)]

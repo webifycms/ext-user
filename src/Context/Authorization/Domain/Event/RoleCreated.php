@@ -17,13 +17,11 @@ use DateTimeImmutable;
 use Webify\Base\Domain\Event\DomainEventInterface;
 
 /**
- * Event that is triggered when a role was created.
+ * A new role was made, holding the set of permissions it allows.
  */
 final readonly class RoleCreated implements DomainEventInterface
 {
 	/**
-	 * The constructor.
-	 *
 	 * @param string $roleId   the role ID
 	 * @param string $roleName the role name
 	 * @param string $roleSlug the role slug

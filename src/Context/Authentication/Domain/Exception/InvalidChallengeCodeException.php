@@ -18,12 +18,13 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Exception thrown when an invalid challenge code is encountered.
+ * Thrown when a challenge code is not valid.
  */
 final class InvalidChallengeCodeException extends InvalidArgumentException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +36,6 @@ final class InvalidChallengeCodeException extends InvalidArgumentException imple
 		parent::__construct($message);
 	}
 
-	/**
-	 * Factory method to initiate this with a default message.
-	 */
 	public static function forInvalidCode(string $code): InvalidChallengeCodeException
 	{
 		return new self(

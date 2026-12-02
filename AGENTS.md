@@ -41,6 +41,13 @@ Parts:    e.g. Application/{Query,Service,Strategy},
   (see `extensions/ext-base/AGENTS.md`).
 - A ServiceProvider bootstrap for the context lives under `src/{Context}/Infrastructure/Service/`.
 
+## Comment rules
+
+Every comment in this package follows the project rules in
+[`docs/comment-rules.md`](../../docs/comment-rules.md): a comment says what the
+code does and why it exists, in plain words a non-programmer can follow. A
+comment that only restates the code is deleted.
+
 ## Verification
 
 ```bash

@@ -18,24 +18,26 @@ use Webify\User\Domain\Exception\InvalidPasswordHashException;
 use function password_get_info;
 
 /**
- * Password hash value object.
+ * A password kept in its hashed form.
  *
- * Produced by Identity and consumed by Authentication, so it lives in the shared kernel.
+ * The Identity part creates the hash and the Authentication part checks it against a
+ * password typed by a person, so the type lives in the shared part that both can reach.
  *
- * The invariant is that the wrapped value is a hash produced by a PHP password hashing
- * algorithm, which is what makes it safe to hand straight to `password_verify()`. An empty
- * value, a plaintext password, a truncated row, or a value carrying stray surrounding
- * whitespace is rejected rather than silently accepted, because each of those means the
- * stored data is wrong and swallowing it would hide that.
+ * The value inside is always a hash made by one of PHP's own password hashing algorithms.
+ * That is what makes it safe to hand straight to `password_verify()` for checking. An empty
+ * value, a plain password, a half-written row, or a value with stray spaces around it is
+ * refused rather than accepted quietly, because each of those means the stored data is
+ * wrong and letting it through would hide the problem.
  *
- * Validity is decided by `password_get_info()`, so it recognises exactly the algorithms PHP
- * supports. If a non-PHP hasher is ever adopted — a legacy `scrypt`/`pbkdf2` column, or a
- * remote hashing service — this check has to be widened alongside it.
+ * Whether a value is a real hash is decided by `password_get_info()`, so this accepts
+ * exactly the algorithms PHP knows about. If a different hasher is ever adopted — a legacy
+ * `scrypt`/`pbkdf2` column, or a remote hashing service — this check has to be widened
+ * to match it.
  */
 final readonly class PasswordHash
 {
 	/**
-	 * Private constructor enforces the use of the factory method.
+	 * Only `fromHash()` builds this, so every hash is checked before it is accepted.
 	 *
 	 * @param string $value the password hash value
 	 *
@@ -48,40 +50,28 @@ final readonly class PasswordHash
 		}
 	}
 
-	/**
-	 * Converts the object to its string representation.
-	 */
 	public function __toString(): string
 	{
 		return $this->value;
 	}
 
-	/**
-	 * Get the native string value of the password hash.
-	 */
 	public function toNative(): string
 	{
 		return $this->value;
 	}
 
-	/**
-	 * Factory method to create a password hash object from a hash.
-	 */
 	public static function fromHash(string $value): self
 	{
 		return new self($value);
 	}
 
-	/**
-	 * Checks if the password hash is equal to another password hash.
-	 */
 	public function equals(self $other): bool
 	{
 		return $this->toNative() === $other->toNative();
 	}
 
 	/**
-	 * Validates the password hash value.
+	 * Decides whether the value really is a hash.
 	 *
 	 * A recognised algorithm is the signal that the value is a real hash: `algo` is null for
 	 * anything PHP does not recognise, including plaintext and malformed input.

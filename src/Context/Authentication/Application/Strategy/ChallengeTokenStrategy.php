@@ -20,13 +20,12 @@ use Webify\User\Context\Authentication\Domain\ValueObject\{ChallengeToken, Chall
 use Webify\User\Domain\ValueObject\UserId;
 
 /**
- * ChallengeTokenStrategy handles challenge token authentication flow (via a magic link) that sent by email.
+ * Signs a person in with a link sent by email, sometimes called a magic link.
+ *
+ * The person opens the link, and the challenge-based service checks the token it carries.
  */
 final readonly class ChallengeTokenStrategy implements StrategyInterface
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private IssueChallenge $issueChallenge,
 		private ChallengeSecretDeliveryInterface $delivery,
@@ -62,7 +61,7 @@ final readonly class ChallengeTokenStrategy implements StrategyInterface
 		/** @var ChallengeToken $challengeToken */
 		$challengeToken = $challenge->getSecret();
 
-		// Deliver the challenge token via a link to the user
+		// Send the link to the person.
 		$this->delivery->deliver($userId, $type->value, $challengeToken->toNative());
 	}
 }

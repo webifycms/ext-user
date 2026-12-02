@@ -19,23 +19,21 @@ use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
 
 /**
- * Architecture tests for the Authentication context.
+ * Keeps the Authentication parts in their place.
  *
- * Domain is the innermost layer — it must not know about Application or Infrastructure.
- * Application sits between Domain and Infrastructure.
- * Infrastructure implements Domain interfaces (Dependency Inversion).
+ * The rules below stop each layer from reaching past the layer it is allowed to reach, so the
+ * design stays easy to change without the whole thing falling apart.
  *
  * @internal
  */
 final class AuthenticationSpecification
 {
 	/**
-	 * Domain classes must not depend on Application or Infrastructure.
+	 * Nothing in the authentication domain may reach into application or infrastructure code.
 	 *
-	 * The authentication strategies (`PasswordBase`, `ChallengeBase`,
-	 * `ChallengeCodeStrategy`, `ChallengeTokenStrategy`) live in `Authentication\Application`
-	 * precisely because they orchestrate use cases; keeping them here would invert the
-	 * dependency direction.
+	 * The ways of signing in are worked out as use cases in the application layer for a reason;
+	 * if the domain knew about them, the rules about who can sign in would depend on how they
+	 * sign in rather than the other way round.
 	 */
 	public function testDomainDoesNotDependOnApplicationOrInfrastructure(): Rule
 	{
@@ -52,10 +50,9 @@ final class AuthenticationSpecification
 	}
 
 	/**
-	 * Application classes must not depend on Infrastructure classes.
+	 * Nothing in the authentication application layer may reach into infrastructure code.
 	 *
-	 * NOTE: live today — `Authentication\Application\Query`, `Application\Service` and
-	 * `Application\Strategy` are populated, so a violation here fails `composer analyse`.
+	 * The use cases describe what must happen, not which database or delivery method does it.
 	 */
 	public function testApplicationDoesNotDependOnInfrastructure(): Rule
 	{
@@ -69,7 +66,8 @@ final class AuthenticationSpecification
 	}
 
 	/**
-	 * All domain exception classes must extend \Exception.
+	 * Every authentication error from the domain must be a standard exception, so callers
+	 * can catch it in the usual way.
 	 */
 	public function testDomainExceptionsExtendException(): Rule
 	{
@@ -83,7 +81,8 @@ final class AuthenticationSpecification
 	}
 
 	/**
-	 * All infrastructure exception classes must extend \Exception.
+	 * Every authentication error from the infrastructure must be a standard exception, so
+	 * callers can catch it in the usual way.
 	 */
 	public function testInfrastructureExceptionsExtendException(): Rule
 	{

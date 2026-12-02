@@ -18,19 +18,19 @@ use Webify\User\Context\Authorization\Domain\Repository\RoleAssignmentRepository
 use Webify\User\Context\Authorization\Domain\ValueObject\{RoleId, SubjectId, TenantId};
 
 /**
- * Guard class to prevent duplicate role assignments.
+ * Stops the same role being given to the same subject twice.
  */
 final readonly class DuplicateRoleAssignment
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private RoleAssignmentRepositoryInterface $repository
 	) {}
 
 	/**
-	 * Ensures that a role-subject assignment does not already exist.
+	 * Checks that the subject does not already have this role in the given organisation.
+	 *
+	 * Without this check the same role could be given again, and the site would end up with
+	 * two records for one thing.
 	 *
 	 * @param RoleId        $roleId    the identifier for the role
 	 * @param SubjectId     $subjectId the identifier for the subject

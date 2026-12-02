@@ -18,12 +18,13 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Thrown when encountered an invalid authentication challenge secret during verification.
+ * Thrown when the code or token that was given does not match the challenge it belongs to.
  */
 final class InvalidChallengeSecretException extends DomainException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +36,6 @@ final class InvalidChallengeSecretException extends DomainException implements T
 		parent::__construct($message);
 	}
 
-	/**
-	 * Factory method to create an exception for an invalid verification code or token supplied by the user.
-	 */
 	public static function create(): InvalidChallengeSecretException
 	{
 		return new self(

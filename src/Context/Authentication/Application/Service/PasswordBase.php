@@ -15,7 +15,12 @@ namespace Webify\User\Context\Authentication\Application\Service;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Webify\Base\Domain\Contract\Authentication\{AuthenticatedUser, CredentialsInterface, UserCredentials, UserCredentialsLookupInterface};
+use Webify\Base\Domain\Contract\Authentication\{
+	AuthenticatedUser,
+	CredentialsInterface,
+	UserCredentials,
+	UserCredentialsLookupInterface,
+};
 use Webify\Base\Domain\Contract\Authentication\Service\PasswordBaseInterface;
 use Webify\Base\Domain\Contract\Identity\Service\PasswordHasherInterface;
 use Webify\Base\Domain\ValueObject\DateTime;
@@ -23,22 +28,27 @@ use Webify\User\Context\Authentication\Domain\Entity\Session;
 use Webify\User\Context\Authentication\Domain\Exception\AuthenticationFailedException;
 use Webify\User\Context\Authentication\Domain\Guard\UserMustBeActive;
 use Webify\User\Context\Authentication\Domain\Service\ChallengeSecretDeliveryInterface;
-use Webify\User\Context\Authentication\Domain\ValueObject\{AuthenticatedUser as AuthenticatedUserValueObject, ChallengeCode, ChallengeType};
+use Webify\User\Context\Authentication\Domain\ValueObject\{
+	AuthenticatedUser as AuthenticatedUserValueObject,
+	ChallengeCode,
+	ChallengeType,
+};
 use Webify\User\Domain\ValueObject\{UserId, UserStatus};
 
 /**
- * The implementation of the password base authentication service.
+ * Signs a person in with an email address and a password.
+ *
+ * When the account has a second step switched on, the password is checked but no session is
+ * opened. A code is sent out instead, and the sign-in is finished by the challenge-based
+ * service.
  */
 final readonly class PasswordBase implements PasswordBaseInterface
 {
 	/**
-	 * The number of minutes for which the session will be valid.
+	 * How long a session opened this way lasts.
 	 */
 	private const int SESSION_TTL_MINUTES = 60;
 
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private UserCredentialsLookupInterface $credentialLookup,
 		private PasswordHasherInterface $passwordHasher,
@@ -50,6 +60,14 @@ final readonly class PasswordBase implements PasswordBaseInterface
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * 1. The email and the password both have to be there.
+	 * 2. The person is looked up by the email they gave.
+	 * 3. Their account is checked, so a closed or not yet active account cannot sign in.
+	 * 4. The password is checked against the stored one.
+	 * 5. If the account has a second step switched on, a code is sent and the sign-in stops
+	 *    here, without a session.
+	 * 6. Otherwise a session is opened and the signed-in person is returned.
 	 *
 	 * @throws AuthenticationFailedException if the authentication fails
 	 */
@@ -97,7 +115,7 @@ final readonly class PasswordBase implements PasswordBaseInterface
 	}
 
 	/**
-	 * Looks up the user.
+	 * Finds the person by the email they gave.
 	 *
 	 * @throws AuthenticationFailedException if the user is not found
 	 */
@@ -113,11 +131,12 @@ final readonly class PasswordBase implements PasswordBaseInterface
 	}
 
 	/**
-	 * Reads a credential that must be present and must be a string.
+	 * Reads a value that has to be there and has to be text.
 	 *
-	 * `KeyValueReaderInterface::get()` returns `mixed`, so a present key can still hold a
-	 * non-string value. Narrowing here keeps the rest of the flow type-safe and turns a
-	 * malformed payload into an authentication failure rather than a `TypeError`.
+	 * The credentials are read one key at a time, and a value can be of any type, so a key
+	 * that is present may still hold something that is not text. Checking here keeps the rest
+	 * of the flow safe, and turns a malformed request into a sign-in failure instead of a
+	 * crash.
 	 *
 	 * @throws AuthenticationFailedException if the value is missing or not a string
 	 */
@@ -133,7 +152,8 @@ final readonly class PasswordBase implements PasswordBaseInterface
 	}
 
 	/**
-	 * Issues a challenge code for the user when the user enabled two-factor authentication.
+	 * Sends the person a code to type in, because their account has a second step switched
+	 * on.
 	 */
 	private function issueCode(UserId $userId): void
 	{
@@ -146,7 +166,7 @@ final readonly class PasswordBase implements PasswordBaseInterface
 	}
 
 	/**
-	 * Opens a session for the user.
+	 * Opens a session that lasts for the number of minutes set above.
 	 */
 	private function openSession(UserId $userId): Session
 	{

@@ -17,13 +17,10 @@ use DateTimeImmutable;
 use Webify\Base\Domain\Event\DomainEventInterface;
 
 /**
- * The event that is triggered when a session was revoked.
+ * A session was ended before it ran out, so the person is signed out.
  */
 final readonly class SessionWasRevoked implements DomainEventInterface
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		public string $sessionId,
 		public string $userId,

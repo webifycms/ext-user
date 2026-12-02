@@ -17,15 +17,19 @@ use Webify\Base\Domain\ValueObject\AggregateId;
 use Webify\User\Domain\Exception\InvalidUserIdException;
 
 /**
- * The user ID value object.
+ * The identifier of a single user account.
  *
- * Shared by every context, so it lives in the shared kernel. Identity owns the user aggregate
- * and is therefore the canonical home of the user id translation group.
+ * Every part of the extension refers to a user by this id, so it lives in the shared part
+ * that all of them can reach. Identity owns user accounts and is the place that decides
+ * what a valid id looks like.
  */
 final readonly class UserId extends AggregateId
 {
 	/**
-	 * Will throw an exception if the user id value is not valid.
+	 * Called by the parent when the text is not a valid user id.
+	 *
+	 * The id is refused with the exception the user part expects, so callers see the same
+	 * failure they would see for any other invalid id.
 	 *
 	 * @throws InvalidUserIdException
 	 */

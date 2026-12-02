@@ -17,7 +17,7 @@ use Webify\Base\Contract\Collection\Collection;
 use Webify\User\Context\Authorization\Domain\Entity\RoleAssignment;
 
 /**
- * Role assignment collection.
+ * A list of role assignments.
  *
  * @extends Collection<RoleAssignment>
  */

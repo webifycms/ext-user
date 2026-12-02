@@ -16,12 +16,12 @@ namespace Webify\User\Context\Identity\Application\Query\User;
 use Webify\User\Context\Identity\Domain\ValueObject\UserEmail;
 
 /**
- * Query class defines the contract for a query to find a user by its identifier.
+ * Finds the user account that uses a given email address.
  */
 interface FindUserByEmailInterface
 {
 	/**
-	 * Finds a User by its email.
+	 * Finds the account that uses this email address, if there is one.
 	 *
 	 * @param UserEmail $email the email of the user to find
 	 *

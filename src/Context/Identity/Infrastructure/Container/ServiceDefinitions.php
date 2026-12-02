@@ -14,13 +14,15 @@ declare(strict_types=1);
 namespace Webify\User\Context\Identity\Infrastructure\Container;
 
 use Webify\Base\Domain\Contract\Identity\Service\PasswordHasherInterface;
-use Webify\Base\Infrastructure\Contract\DefinitionsInterface;
+use Webify\Base\Infrastructure\Contract\Container\DefinitionsInterface;
 use Webify\User\Context\Identity\Infrastructure\Service\PasswordHasher;
 
 use function DI\create;
 
 /**
- * Description.
+ * Tells the container which class to use for each service the user part needs.
+ *
+ * Here it points password hashing at the class that does it.
  */
 final readonly class ServiceDefinitions implements DefinitionsInterface
 {

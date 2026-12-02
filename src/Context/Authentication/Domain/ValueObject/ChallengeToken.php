@@ -15,17 +15,21 @@ namespace Webify\User\Context\Authentication\Domain\ValueObject;
 
 use Webify\Base\Domain\Exception\SecureTokenGenerationFailedException;
 use Webify\Base\Domain\ValueObject\SecureToken;
-use Webify\User\Context\Authentication\Domain\Exception\{ChallengeTokenGenerationFailedException, InvalidChallengeTokenException};
+use Webify\User\Context\Authentication\Domain\Exception\{
+	ChallengeTokenGenerationFailedException,
+	InvalidChallengeTokenException,
+};
 
 /**
- * Challenge token value object.
- *
- * Represents a secure token used for authentication challenges.
+ * A long random token, used as the secret in a challenge that is finished by opening a link.
  */
 final readonly class ChallengeToken extends SecureToken implements ChallengeSecretInterface
 {
 	/**
-	 * Overrides the parent method to handle the exception to make a domain-specific one.
+	 * Creates a new random token.
+	 *
+	 * The parent class raises a general error when the computer's random source fails; this
+	 * turns that into the error the sign-in part expects.
 	 *
 	 * @throws ChallengeTokenGenerationFailedException
 	 */
@@ -39,7 +43,7 @@ final readonly class ChallengeToken extends SecureToken implements ChallengeSecr
 	}
 
 	/**
-	 * Throws an exception for an invalid challenge token.
+	 * Raises the error for a token that is too short to be safe to use.
 	 */
 	public function throwException(string $value): never
 	{

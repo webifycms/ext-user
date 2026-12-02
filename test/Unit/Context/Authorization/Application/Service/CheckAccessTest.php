@@ -23,7 +23,14 @@ use Webify\User\Context\Authorization\Domain\Collection\{PermissionCollection, R
 use Webify\User\Context\Authorization\Domain\Entity\{Role, RoleAssignment};
 use Webify\User\Context\Authorization\Domain\Repository\{RoleAssignmentRepositoryInterface, RoleRepositoryInterface};
 use Webify\User\Context\Authorization\Domain\Service\Authorization;
-use Webify\User\Context\Authorization\Domain\ValueObject\{Permission, RoleAssignmentId, RoleId, RoleName, RoleSlug, SubjectId};
+use Webify\User\Context\Authorization\Domain\ValueObject\{
+	Permission,
+	RoleAssignmentId,
+	RoleId,
+	RoleName,
+	RoleSlug,
+	SubjectId,
+};
 
 /**
  * CheckAccessTest tests the functionality of the CheckAccess service.

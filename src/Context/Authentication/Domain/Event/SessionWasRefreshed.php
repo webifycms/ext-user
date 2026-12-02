@@ -17,13 +17,10 @@ use DateTimeImmutable;
 use Webify\Base\Domain\Event\DomainEventInterface;
 
 /**
- * The event that is triggered when a session was refreshed.
+ * A session was extended so that the person stays signed in for longer.
  */
 final readonly class SessionWasRefreshed implements DomainEventInterface
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		public string $sessionId,
 		public string $userId,

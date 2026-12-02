@@ -22,17 +22,15 @@ use Webify\User\Context\Authentication\Domain\Repository\SessionRepositoryInterf
 use Webify\User\Context\Authentication\Domain\ValueObject\{AccessToken, AuthenticatedUser, RefreshToken, SessionId};
 
 /**
- * OpenSession domain service handles the opening of a new session.
+ * Starts a session for a person who has just signed in.
  *
- * Encapsulate the use case of opening a session for an authenticated user and persisting it to the repository.
+ * A session carries the two tokens that keep the person signed in, and the moment it runs
+ * out.
  *
  * @internal this class is not intended for public use, it should only be used within the Authentication strategies
  */
 final readonly class OpenSession
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private SessionRepositoryInterface $repository,
 		private UlidGeneratorInterface $idGenerator,
@@ -40,7 +38,10 @@ final readonly class OpenSession
 	) {}
 
 	/**
-	 * Opens a new session for a user after validating their credentials.
+	 * Opens a session for a user who has just signed in.
+	 *
+	 * 1. The session is created, with a fresh pair of tokens and the moment it runs out.
+	 * 2. The session is saved and the events it recorded are published.
 	 *
 	 * @param AuthenticatedUser $authenticatedUser the authenticated user
 	 * @param DateTimeImmutable $expiresAt         the expiration time for the session

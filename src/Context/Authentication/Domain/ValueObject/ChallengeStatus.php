@@ -14,24 +14,19 @@ declare(strict_types=1);
 namespace Webify\User\Context\Authentication\Domain\ValueObject;
 
 /**
- * The authentication challenge status value object.
+ * How far a challenge has got: either it is still waiting to be checked, or it has been
+ * used.
  */
 enum ChallengeStatus: string
 {
 	case Pending   = 'pending';
 	case Completed = 'completed';
 
-	/**
-	 * Check if the challenge is pending.
-	 */
 	public function isPending(): bool
 	{
 		return self::Pending === $this;
 	}
 
-	/**
-	 * Check if the challenge is completed.
-	 */
 	public function isCompleted(): bool
 	{
 		return self::Completed === $this;

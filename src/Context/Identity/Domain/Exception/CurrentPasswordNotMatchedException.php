@@ -18,12 +18,14 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Thrown when the user's current password is not matched.
+ * Thrown when the password a person typed to confirm who they are does not match
+ * the one on the account.
  */
 final class CurrentPasswordNotMatchedException extends DomainException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +37,6 @@ final class CurrentPasswordNotMatchedException extends DomainException implement
 		parent::__construct($message);
 	}
 
-	/**
-	 * Factory method to create a CurrentPasswordNotMatchedException for a specific user email.
-	 */
 	public static function create(): CurrentPasswordNotMatchedException
 	{
 		return new self(

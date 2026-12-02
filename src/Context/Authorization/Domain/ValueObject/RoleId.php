@@ -17,12 +17,12 @@ use Webify\Base\Domain\ValueObject\AggregateId;
 use Webify\User\Context\Authorization\Domain\Exception\InvalidRoleIdException;
 
 /**
- * Role ID value object.
+ * The identifier of a single role.
  */
 final readonly class RoleId extends AggregateId
 {
 	/**
-	 * Will throw an exception if the value is not valid.
+	 * Called by the parent when the text is not a valid id.
 	 *
 	 * @throws InvalidRoleIdException
 	 */

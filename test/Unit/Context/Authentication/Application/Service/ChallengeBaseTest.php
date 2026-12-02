@@ -16,7 +16,13 @@ namespace Webify\User\Test\Unit\Context\Authentication\Application\Service;
 use PHPUnit\Framework\Attributes\{AllowMockObjectsWithoutExpectations, CoversClass, CoversMethod, Test};
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Webify\Base\Domain\Contract\Authentication\{AuthenticatedUser as AuthenticatedUserDto, CredentialsInterface, StrategyInterface, UserCredentials, UserCredentialsLookupInterface};
+use Webify\Base\Domain\Contract\Authentication\{
+	AuthenticatedUser as AuthenticatedUserDto,
+	CredentialsInterface,
+	StrategyInterface,
+	UserCredentials,
+	UserCredentialsLookupInterface,
+};
 use Webify\Base\Domain\Contract\Authentication\Service\StrategyRegisterInterface;
 use Webify\Base\Domain\Event\DomainEventPublisherInterface;
 use Webify\Base\Domain\Service\UlidGeneratorInterface;

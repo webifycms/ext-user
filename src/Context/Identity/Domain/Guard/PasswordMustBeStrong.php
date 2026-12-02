@@ -17,19 +17,19 @@ use Webify\User\Context\Identity\Domain\Exception\WeakPasswordException;
 use Webify\User\Context\Identity\Domain\Policy\PasswordPolicy;
 
 /**
- * Guard prevents against the weak password.
+ * Stops a weak password from being set on an account.
  */
 final readonly class PasswordMustBeStrong
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private PasswordPolicy $policy
 	) {}
 
 	/**
-	 * Validates the provided password against the defined password policy.
+	 * Checks the password against the policy and refuses it if any rule is broken.
+	 *
+	 * A weak password is easy to guess, so this is what stands between an easy password and
+	 * an account that someone else can walk into.
 	 *
 	 * @param string $password the password to be validated
 	 *

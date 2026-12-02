@@ -13,10 +13,12 @@ declare(strict_types=1);
 
 namespace Webify\User\Context\Authorization\Infrastructure\Container;
 
-use Webify\Base\Infrastructure\Contract\DefinitionsInterface;
+use Webify\Base\Infrastructure\Contract\Container\DefinitionsInterface;
 
 /**
- * Description.
+ * Tells the container which class to use for each service the authorization part needs.
+ *
+ * There is nothing to wire up yet, because the authorization part has no storage of its own.
  */
 final readonly class ServiceDefinitions implements DefinitionsInterface
 {

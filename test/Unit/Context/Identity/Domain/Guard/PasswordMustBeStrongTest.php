@@ -20,8 +20,6 @@ use Webify\User\Context\Identity\Domain\Guard\PasswordMustBeStrong;
 use Webify\User\Context\Identity\Domain\Policy\PasswordPolicy;
 
 /**
- * PasswordMustBeStrongTest tests the PasswordMustBeStrong guard.
- *
  * @internal
  */
 #[CoversClass(PasswordMustBeStrong::class)]

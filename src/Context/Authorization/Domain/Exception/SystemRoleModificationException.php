@@ -18,12 +18,14 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Exception thrown when system roles try to be modified.
+ * Thrown when a role that the system relies on is about to be changed. These roles ship
+ * with the system, and changing them would break what is expected to work.
  */
 final class SystemRoleModificationException extends DomainException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,11 +37,6 @@ final class SystemRoleModificationException extends DomainException implements T
 		parent::__construct($message);
 	}
 
-	/**
-	 * Factory method to initiate this with a default message.
-	 *
-	 * @param string $value the system role value
-	 */
 	public static function forSystemRole(string $value): self
 	{
 		return new self(

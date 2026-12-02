@@ -14,12 +14,15 @@ declare(strict_types=1);
 namespace Webify\User\Context\Identity\Application\Query\User;
 
 /**
- * Query class defines the contract for a query to find all users.
+ * Finds every user account.
+ *
+ * The result is a list of read models, which are plain summaries of the accounts that are
+ * safe to show in a list.
  */
 interface FindAllUserInterface
 {
 	/**
-	 * Retrieves a collection of all users.
+	 * Lists every user account.
 	 *
 	 * @return UserCollection a collection containing all user-read models
 	 */

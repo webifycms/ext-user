@@ -16,13 +16,13 @@ namespace Webify\User\Context\Authorization\Application\Query\RoleAssignment;
 use DateTimeImmutable;
 
 /**
- * The RoleAssignment read model represents raw data of a role assignment entity.
+ * A plain summary of a role assignment, made for reading rather than for changing.
+ *
+ * It holds only what a list of assignments needs, and it cannot be altered once it has been
+ * made.
  */
 final readonly class RoleAssignment
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		public string $id,
 		public string $roleId,

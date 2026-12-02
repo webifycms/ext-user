@@ -18,12 +18,14 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Exception thrown when an invalid role slug value is encountered.
+ * Thrown when a role slug is not valid. A slug is the short web-style name of a role,
+ * such as 'webify.admin'.
  */
 final class InvalidRoleSlugException extends InvalidArgumentException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,11 +37,6 @@ final class InvalidRoleSlugException extends InvalidArgumentException implements
 		parent::__construct($message);
 	}
 
-	/**
-	 * Factory method to initiate this with a default message.
-	 *
-	 * @param string $value the invalid role slug value
-	 */
 	public static function forInvalidSlug(string $value): self
 	{
 		return new self(
@@ -52,11 +49,6 @@ final class InvalidRoleSlugException extends InvalidArgumentException implements
 		);
 	}
 
-	/**
-	 * Creates an instance of the exception for an invalid role slug separator.
-	 *
-	 * @param string $value the slug with separator that is considered invalid
-	 */
 	public static function forInvalidSeparator(string $value): self
 	{
 		return new self(

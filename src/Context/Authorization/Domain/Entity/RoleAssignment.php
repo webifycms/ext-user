@@ -19,19 +19,20 @@ use Webify\User\Context\Authorization\Domain\Event\RoleAssigned;
 use Webify\User\Context\Authorization\Domain\ValueObject\{RoleAssignmentId, RoleId, SubjectId, TenantId};
 
 /**
- * Role assignment entity.
+ * The link between a person and a role they have been given.
  *
- * Represent the link between a subject and a role, optionally scoped to a tenant.
- * This is what makes the system multi-tenant-aware at the data level — the same role
- * can be assigned globally (tenantId = null) or restricted to a specific organization.
- * An expiry date is supported so temporary elevated access (e.g. covering a colleague's leave)
- * can be modelled without needing a separate revocation step.
- * The isApplicableFor method encapsulates the scoping logic, so callers never perform tenant comparisons manually.
+ * The link can be limited to one organisation — a tenant is a separate organisation sharing
+ * the same installation — or left open to the whole site. An assignment that says "editor
+ * in Acme" must not grant anything in another tenant.
+ *
+ * The link can also carry an end date, which makes temporary extra access possible without
+ * anyone having to remember to take it away again.
  */
 final class RoleAssignment extends AggregateRoot
 {
 	/**
-	 * Private constructor enforces the use of the factory method.
+	 * Only `assign()` builds a role assignment, so every link starts out valid and is
+	 * recorded as having been made.
 	 *
 	 * @param RoleAssignmentId $id        unique identifier for the role assignment
 	 * @param RoleId           $roleId    identifier of the associated role
@@ -47,57 +48,45 @@ final class RoleAssignment extends AggregateRoot
 		private readonly ?DateTime $expiresAt = null
 	) {}
 
-	/**
-	 * Get the identifier.
-	 */
 	public function getId(): RoleAssignmentId
 	{
 		return $this->id;
 	}
 
-	/**
-	 * Get the role identifier.
-	 */
 	public function getRoleId(): RoleId
 	{
 		return $this->roleId;
 	}
 
-	/**
-	 * Get the subject identifier.
-	 */
 	public function getSubjectId(): SubjectId
 	{
 		return $this->subjectId;
 	}
 
-	/**
-	 * Get the tenant identifier.
-	 */
 	public function getTenantId(): ?TenantId
 	{
 		return $this->tenantId;
 	}
 
-	/**
-	 * Get the expiration date of the role assignment.
-	 */
 	public function getExpiresAt(): ?DateTime
 	{
 		return $this->expiresAt;
 	}
 
 	/**
-	 * Check if the role assignment is applicable for the given tenant.
+	 * Reports whether this assignment applies in the given organisation.
+	 *
+	 * An assignment with no organisation of its own applies everywhere. An assignment that
+	 * names one organisation applies only there, and never in a context that has none.
 	 */
 	public function isApplicableFor(?TenantId $tenantId): bool
 	{
-		// This means global role assignment
+		// No organisation of its own, so it applies everywhere.
 		if (null === $this->tenantId) {
 			return true;
 		}
 
-		// This means role assignment is scope, but context is global
+		// The assignment is limited to one organisation, and the caller is not in one.
 		if (null === $tenantId) {
 			return false;
 		}
@@ -106,7 +95,9 @@ final class RoleAssignment extends AggregateRoot
 	}
 
 	/**
-	 * Check if the role assignment has expired.
+	 * Reports whether the assignment has passed its end date.
+	 *
+	 * An assignment with no end date never expires.
 	 */
 	public function isExpired(): bool
 	{
@@ -118,7 +109,7 @@ final class RoleAssignment extends AggregateRoot
 	}
 
 	/**
-	 * Factory method to assign a new role.
+	 * Gives a subject a role and records that it was given.
 	 */
 	public static function assign(
 		RoleAssignmentId $id,

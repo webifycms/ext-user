@@ -18,14 +18,16 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Exception thrown when an invalid password hash value is encountered.
+ * Thrown when the text given for a password hash is not a valid one.
  *
- * This exception belongs to the shared kernel because `PasswordHash` is shared by every context.
+ * It lives here, rather than in one part of the user code, because the password hash is used
+ * by every part.
  */
 final class InvalidPasswordHashException extends InvalidArgumentException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -38,8 +40,6 @@ final class InvalidPasswordHashException extends InvalidArgumentException implem
 	}
 
 	/**
-	 * Factory method to initiate an InvalidPasswordHashException with a default message.
-	 *
 	 * @param string $hash the invalid password hash value
 	 */
 	public static function forInvalidPasswordHash(string $hash): self

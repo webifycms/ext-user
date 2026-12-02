@@ -17,13 +17,10 @@ use DateTimeImmutable;
 use Webify\Base\Domain\Event\DomainEventInterface;
 
 /**
- * The event that is triggered when a user was activated.
+ * A user changed the email address they sign in with.
  */
 final readonly class UserEmailWasChanged implements DomainEventInterface
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		public string $userId,
 		public string $oldEmail,

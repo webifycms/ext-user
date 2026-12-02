@@ -19,12 +19,15 @@ use Webify\User\Context\Authorization\Domain\Exception\RoleAssignmentNotFoundExc
 use Webify\User\Context\Authorization\Domain\ValueObject\{RoleAssignmentId, RoleId, SubjectId, TenantId};
 
 /**
- * RoleAssignmentRepositoryInterface defines the contract for a role assignment repository.
+ * Where role assignments are kept and looked up.
+ *
+ * The part of the code that owns assignments says what it needs done with them; the part
+ * that actually stores them lives elsewhere and only has to follow this contract.
  */
 interface RoleAssignmentRepositoryInterface
 {
 	/**
-	 * Retrieves a RoleAssignment object by its unique identifier.
+	 * Finds the assignment with this id.
 	 *
 	 * @param RoleAssignmentId $id the unique identifier of the RoleAssignment
 	 *
@@ -35,7 +38,7 @@ interface RoleAssignmentRepositoryInterface
 	public function getById(RoleAssignmentId $id): RoleAssignment;
 
 	/**
-	 * Retrieves a collection of RoleAssignment objects associated with a specific role ID.
+	 * Lists every assignment that gives out this role.
 	 *
 	 * @param RoleId $roleId the ID of the role
 	 *
@@ -44,7 +47,7 @@ interface RoleAssignmentRepositoryInterface
 	public function getByRoleId(RoleId $roleId): RoleAssignmentCollection;
 
 	/**
-	 * Retrieves a collection of RoleAssignment objects associated with a specific subject ID.
+	 * Lists every assignment this subject has.
 	 *
 	 * @param SubjectId $subjectId the ID of the subject
 	 *
@@ -53,7 +56,7 @@ interface RoleAssignmentRepositoryInterface
 	public function getBySubjectId(SubjectId $subjectId): RoleAssignmentCollection;
 
 	/**
-	 * Checks if a role assignment exists for the given role ID and subject ID.
+	 * Reports whether the subject already has this role in the given organisation.
 	 *
 	 * @param RoleId        $roleId    the ID of the role
 	 * @param SubjectId     $subjectId the ID of the subject
@@ -64,14 +67,14 @@ interface RoleAssignmentRepositoryInterface
 	public function isExists(RoleId $roleId, SubjectId $subjectId, ?TenantId $tenantId): bool;
 
 	/**
-	 * Persists the given RoleAssignment object to the data store.
+	 * Saves the assignment so that it can be found again later.
 	 *
 	 * @param RoleAssignment $roleAssignment the RoleAssignment object to be saved
 	 */
 	public function persist(RoleAssignment $roleAssignment): void;
 
 	/**
-	 * Deletes the specified role assignment.
+	 * Removes the assignment, so the subject no longer has the role.
 	 *
 	 * @param RoleAssignment $roleAssignment the role assignment instance to be deleted
 	 */

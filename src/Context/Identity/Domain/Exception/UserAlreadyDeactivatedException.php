@@ -18,12 +18,13 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Thrown when a user was already deactivated and trying to deactivate again.
+ * Thrown when an account that has already been closed is closed a second time.
  */
 final class UserAlreadyDeactivatedException extends LogicException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +36,6 @@ final class UserAlreadyDeactivatedException extends LogicException implements Tr
 		parent::__construct($message);
 	}
 
-	/**
-	 * Factory method to create a new instance of UserAlreadyDeactivatedException.
-	 */
 	public static function create(): UserAlreadyDeactivatedException
 	{
 		return new self(

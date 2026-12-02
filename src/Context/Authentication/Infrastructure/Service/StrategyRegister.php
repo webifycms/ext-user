@@ -20,14 +20,15 @@ use Webify\User\Context\Authentication\Infrastructure\Exception\StrategyNotFound
 use function array_key_exists;
 
 /**
- * Implementation of the StrategyRegisterInterface.
+ * Keeps the list of ways a person can sign in, such as by password or by one-time code.
+ *
+ * Each one is looked up by a short name, so the rest of the code can ask for "password"
+ * without knowing which class does the work.
  */
 final class StrategyRegister implements StrategyRegisterInterface
 {
 	/**
-	 * The store of registered strategies.
-	 * 1. The key is the identifier of the strategy.
-	 * 2. The value is the strategy instance.
+	 * The sign-in methods that are available, keyed by the name each is looked up with.
 	 *
 	 * @var array <string, StrategyInterface>
 	 */
@@ -62,7 +63,7 @@ final class StrategyRegister implements StrategyRegisterInterface
 	}
 
 	/**
-	 * Check if the strategy with the given identifier is registered.
+	 * Reports whether a sign-in method with this name is registered.
 	 */
 	private function has(string $identifier): bool
 	{

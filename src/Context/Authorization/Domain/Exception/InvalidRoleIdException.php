@@ -18,12 +18,13 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Exception thrown when an invalid role id value is encountered.
+ * Thrown when a role id is not valid.
  */
 final class InvalidRoleIdException extends InvalidArgumentException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,11 +36,6 @@ final class InvalidRoleIdException extends InvalidArgumentException implements T
 		parent::__construct($message);
 	}
 
-	/**
-	 * Factory method to initiate this with a default message.
-	 *
-	 * @param string $value the invalid role id value
-	 */
 	public static function forInvalidId(string $value): self
 	{
 		return new self(

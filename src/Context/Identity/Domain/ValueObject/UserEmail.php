@@ -17,14 +17,18 @@ use Webify\Base\Domain\ValueObject\Email;
 use Webify\User\Context\Identity\Domain\Exception\InvalidUserEmailException;
 
 /**
- * User email value object.
+ * The email address of a user account.
+ *
+ * This is the address a person signs in with, so the shared email rules already cover it.
+ * No extra rules of its own are added on top.
  */
 final readonly class UserEmail extends Email
 {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * We don't have any domain specific validation for user emails and leaving this method empty.
+	 * The shared email type leaves room for extra rules of its own. A user email needs none,
+	 * so there is nothing to check here.
 	 */
 	protected function validateDomainRules(string $value): void {}
 

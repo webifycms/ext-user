@@ -16,12 +16,12 @@ namespace Webify\User\Context\Authorization\Application\Query\Role;
 use Webify\User\Context\Authorization\Domain\ValueObject\RoleSlug;
 
 /**
- * Query class defines the contract for a query to find a role by its slug.
+ * Finds the role with a given short name.
  */
 interface FindRoleBySlugInterface
 {
 	/**
-	 * Retrieves a Role model based on the given slug.
+	 * Finds the role with this short name, if there is one.
 	 *
 	 * @return null|Role the Role model if found, or null if no match is found
 	 */

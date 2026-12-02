@@ -15,7 +15,11 @@ namespace Webify\User\Test\Unit\Context\Authorization\Domain\Service;
 
 use PHPUnit\Framework\Attributes\{CoversClass, CoversMethod, Test};
 use PHPUnit\Framework\TestCase;
-use Webify\Base\Domain\Contract\Authorization\{AuthorizableResourceInterface, AuthorizableSubjectInterface, RuleInterface};
+use Webify\Base\Domain\Contract\Authorization\{
+	AuthorizableResourceInterface,
+	AuthorizableSubjectInterface,
+	RuleInterface,
+};
 use Webify\Base\Domain\Contract\Authorization\Service\RuleRegistryInterface;
 use Webify\Base\Domain\ValueObject\DateTime;
 use Webify\User\Context\Authorization\Domain\Collection\{PermissionCollection, RoleAssignmentCollection};
@@ -23,7 +27,15 @@ use Webify\User\Context\Authorization\Domain\Entity\{Role, RoleAssignment};
 use Webify\User\Context\Authorization\Domain\Exception\RoleNotFoundException;
 use Webify\User\Context\Authorization\Domain\Repository\{RoleAssignmentRepositoryInterface, RoleRepositoryInterface};
 use Webify\User\Context\Authorization\Domain\Service\Authorization;
-use Webify\User\Context\Authorization\Domain\ValueObject\{Permission, RoleAssignmentId, RoleId, RoleName, RoleSlug, SubjectId, TenantId};
+use Webify\User\Context\Authorization\Domain\ValueObject\{
+	Permission,
+	RoleAssignmentId,
+	RoleId,
+	RoleName,
+	RoleSlug,
+	SubjectId,
+	TenantId,
+};
 
 /**
  * AuthorizationTest tests the functionality of the Authorization service.

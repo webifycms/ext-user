@@ -18,12 +18,13 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Thrown when an authentication challenge is not found.
+ * Thrown when there is no challenge to check the given code or token against.
  */
 final class ChallengeNotFoundException extends RuntimeException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +36,6 @@ final class ChallengeNotFoundException extends RuntimeException implements Trans
 		parent::__construct($message);
 	}
 
-	/**
-	 * Creates a new instance for the given authentication challenge ID.
-	 */
 	public static function forId(string $id): ChallengeNotFoundException
 	{
 		return new self(
@@ -50,9 +48,6 @@ final class ChallengeNotFoundException extends RuntimeException implements Trans
 		);
 	}
 
-	/**
-	 * Creates a new instance for the given authentication challenge secret.
-	 */
 	public static function forSecret(string $token): ChallengeNotFoundException
 	{
 		return new self(

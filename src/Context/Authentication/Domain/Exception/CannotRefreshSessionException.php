@@ -18,12 +18,14 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Thrown when a session cannot be refreshed.
+ * Thrown when a session that should have been extended has already expired or has
+ * already been ended.
  */
 final class CannotRefreshSessionException extends DomainException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +37,6 @@ final class CannotRefreshSessionException extends DomainException implements Tra
 		parent::__construct($message);
 	}
 
-	/**
-	 * Factory method to create an exception for a session that cannot be refreshed due to it being expired or revoked.
-	 */
 	public static function create(): CannotRefreshSessionException
 	{
 		return new self(

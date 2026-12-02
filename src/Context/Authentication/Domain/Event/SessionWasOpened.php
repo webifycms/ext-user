@@ -17,13 +17,10 @@ use DateTimeImmutable;
 use Webify\Base\Domain\Event\DomainEventInterface;
 
 /**
- * The event that is triggered when a session was opened.
+ * A person signed in and a session was started.
  */
 final readonly class SessionWasOpened implements DomainEventInterface
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		public string $sessionId,
 		public string $userId,

@@ -17,13 +17,10 @@ use DateTimeImmutable;
 use Webify\Base\Domain\Event\DomainEventInterface;
 
 /**
- * The event that is triggered when a user's display name was changed.
+ * A user changed the name they are shown by.
  */
 final readonly class UserDisplayNameWasChanged implements DomainEventInterface
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		public string $userId,
 		public string $oldDisplayName,

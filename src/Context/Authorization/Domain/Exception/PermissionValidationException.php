@@ -18,12 +18,14 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Exception thrown when invalid permission properties are encountered.
+ * Thrown when a permission is missing one of the parts it needs, such as the action it
+ * allows or the resource it applies to.
  */
 final class PermissionValidationException extends InvalidArgumentException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +37,6 @@ final class PermissionValidationException extends InvalidArgumentException imple
 		parent::__construct($message);
 	}
 
-	/**
-	 * Creates a new instance of PermissionValidationException for invalid permission properties.
-	 */
 	public static function forInvalidProperties(): PermissionValidationException
 	{
 		return new self(

@@ -14,26 +14,20 @@ declare(strict_types=1);
 namespace Webify\User\Context\Authentication\Domain\ValueObject;
 
 /**
- * The challenge type value object.
+ * The kinds of second step a sign-in can use.
  *
- * Enumerates the 2FA authentication challenge types the domain supports natively.
+ * A code is typed in by the person; a token arrives in a link they open.
  */
 enum ChallengeType: string
 {
 	case Code  = 'code';
 	case Token = 'token';
 
-	/**
-	 * Determines if the current instance represents a Code.
-	 */
 	public function isCode(): bool
 	{
 		return self::Code === $this;
 	}
 
-	/**
-	 * Determines if the current instance represents a Token.
-	 */
 	public function isToken(): bool
 	{
 		return self::Token === $this;

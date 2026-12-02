@@ -18,12 +18,13 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Thrown when the user is not found.
+ * Thrown when no account matches the id or the email address that was asked for.
  */
 final class UserNotFoundException extends RuntimeException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory methods below build this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -35,9 +36,6 @@ final class UserNotFoundException extends RuntimeException implements Translatab
 		parent::__construct($message);
 	}
 
-	/**
-	 * Factory method to create a UserNotFoundException for a specific user ID.
-	 */
 	public static function forId(string $id): UserNotFoundException
 	{
 		return new self(
@@ -50,9 +48,6 @@ final class UserNotFoundException extends RuntimeException implements Translatab
 		);
 	}
 
-	/**
-	 * Factory method to create a UserNotFoundException for a specific user email.
-	 */
 	public static function forEmail(string $email): UserNotFoundException
 	{
 		return new self(

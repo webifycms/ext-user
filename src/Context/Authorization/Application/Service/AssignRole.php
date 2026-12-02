@@ -23,17 +23,13 @@ use Webify\User\Context\Authorization\Domain\Repository\{RoleAssignmentRepositor
 use Webify\User\Context\Authorization\Domain\ValueObject\{RoleAssignmentId, RoleSlug, SubjectId, TenantId};
 
 /**
- * AssignRole service handles the assigning roles to subjects.
+ * Gives a person a role.
  *
- * Encapsulate the use case of giving a subject a role, optionally scoped to a tenant and with optional expiry.
- * It validates that the role exists before creating the assignment, produces a clear
- * domain exception if it does not, and persists the assignment through the repository.
+ * The role can be limited to one organisation and can be given an end date, so somebody can
+ * be given extra access for a while without anyone having to take it away again.
  */
 final readonly class AssignRole
 {
-	/**
-	 * The constructor.
-	 */
 	public function __construct(
 		private RoleRepositoryInterface $roleRepository,
 		private RoleAssignmentRepositoryInterface $roleAssignmentRepository,
@@ -43,7 +39,15 @@ final readonly class AssignRole
 	) {}
 
 	/**
-	 * Assign the role to the given subject.
+	 * Gives the subject the role named by the short name.
+	 *
+	 * 1. The subject and the organisation are turned into values that cannot be wrong.
+	 * 2. The role is looked up by its short name, so an unknown name is reported straight
+	 *    away.
+	 * 3. The same role is refused if the subject already has it in that organisation, because
+	 *    two records for one thing would leave it unclear what the person may do.
+	 * 4. The assignment is created, with the end date if one was given, saved, and the events
+	 *    it recorded are published.
 	 *
 	 * @param string                 $subjectId the ID of the subject to whom the role is assigned
 	 * @param string                 $roleSlug  the slug of the role to be assigned
@@ -60,7 +64,7 @@ final readonly class AssignRole
 		$role       = $this->getRole($roleSlug);
 		$tenantId   = null !== $tenantId ? TenantId::fromString($tenantId) : null;
 
-		// Guard against duplicate role assignments
+		// The same role must not be given twice in the same organisation.
 		$this->duplicateRoleAssignment->guard($role->getId(), $subjectId, $tenantId);
 
 		$expireAt   = null !== $expireAt ? DateTime::fromNative($expireAt) : null;
@@ -77,7 +81,10 @@ final readonly class AssignRole
 	}
 
 	/**
-	 * Retrieves a Role object based on the provided role slug.
+	 * Finds the role with this short name.
+	 *
+	 * An unknown name is reported as an error, so an assignment is never created for a role
+	 * that does not exist.
 	 *
 	 * @param string $roleSlug the slug of the role to retrieve
 	 *

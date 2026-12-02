@@ -16,12 +16,15 @@ namespace Webify\User\Context\Authorization\Domain\ValueObject;
 use Webify\User\Context\Authorization\Domain\Exception\InvalidRoleNameException;
 
 /**
- * Role name value object.
+ * The name of a role, such as "Site Editor".
+ *
+ * This is the name a person sees in a list of roles. It is not the short form used in web
+ * addresses — that is the slug.
  */
 final readonly class RoleName
 {
 	/**
-	 * Private constructor enforces the use of the factory method.
+	 * Only `fromString()` builds this, so every name is checked before it is accepted.
 	 *
 	 * @param string $name the name to be associated with the instance
 	 *
@@ -34,44 +37,28 @@ final readonly class RoleName
 		}
 	}
 
-	/**
-	 * Returns the string representation of the object.
-	 */
 	public function __toString(): string
 	{
 		return $this->name;
 	}
 
-	/**
-	 * Creates an instance of the class from the given string.
-	 */
 	public static function fromString(string $name): self
 	{
 		return new self($name);
 	}
 
-	/**
-	 * Converts the object to its native string representation.
-	 */
 	public function toNative(): string
 	{
 		return $this->name;
 	}
 
-	/**
-	 * Determines if the current object is equal to the specified object.
-	 *
-	 * @param self $other the object to compare with the current object
-	 *
-	 * @return bool true if the objects are equal, false otherwise
-	 */
 	public function equals(self $other): bool
 	{
 		return $this->toNative() === $other->toNative();
 	}
 
 	/**
-	 * Determines if the current object state is valid.
+	 * Reports whether the name may be used.
 	 *
 	 * @return bool true if valid, false otherwise
 	 */

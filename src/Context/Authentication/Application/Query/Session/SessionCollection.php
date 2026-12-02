@@ -16,7 +16,7 @@ namespace Webify\User\Context\Authentication\Application\Query\Session;
 use Webify\Base\Contract\Collection\Collection;
 
 /**
- * Collection class for Session's read models.
+ * A list of session read models.
  *
  * @extends Collection<Session>
  */

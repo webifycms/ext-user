@@ -27,17 +27,12 @@ use Webify\User\Context\Identity\Domain\ValueObject\{DisplayName, UserEmail};
 use Webify\User\Domain\ValueObject\{PasswordHash, UserId};
 
 /**
- * UpdateUserEmailTest tests the UpdateUserEmail domain service.
- *
  * @internal
  */
 #[CoversClass(UpdateUserEmail::class)]
 #[CoversMethod(UpdateUserEmail::class, 'update')]
 final class UpdateUserEmailTest extends TestCase
 {
-	/**
-	 * Repository instance.
-	 */
 	private MockObject&UserRepositoryInterface $repository;
 
 	/**
@@ -45,14 +40,8 @@ final class UpdateUserEmailTest extends TestCase
 	 */
 	private DomainEventPublisherInterface&MockObject $eventPublisher;
 
-	/**
-	 * The UpdateUserEmail instance.
-	 */
 	private UpdateUserEmail $updateUserEmail;
 
-	/**
-	 * {@inheritDoc}
-	 */
 	protected function setUp(): void
 	{
 		$this->repository      = $this->createMock(UserRepositoryInterface::class);

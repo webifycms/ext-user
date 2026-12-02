@@ -19,12 +19,13 @@ use Webify\Base\Contract\Exception\TranslatableExceptionInterface;
 use Webify\Base\Contract\Translation\ExceptionTranslation;
 
 /**
- * Thrown when the password hashing process fails.
+ * Thrown when a password could not be turned into a hash.
  */
 final class FailedToHashPasswordException extends RuntimeException implements TranslatableExceptionInterface
 {
 	/**
-	 * Private constructor enforces the use of the factory methods to initiate this exception.
+	 * Only the factory method below builds this, so the translation and the message always
+	 * arrive in the agreed shape.
 	 *
 	 * @param ExceptionTranslation $translation the translation object for this exception
 	 * @param string               $message     the exception message (optional)
@@ -37,9 +38,6 @@ final class FailedToHashPasswordException extends RuntimeException implements Tr
 		parent::__construct($message, 0, $previous);
 	}
 
-	/**
-	 * The constructor.
-	 */
 	public static function create(Throwable $previous): FailedToHashPasswordException
 	{
 		return new self(

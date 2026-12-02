@@ -19,18 +19,17 @@ use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
 
 /**
- * Architecture tests for the Authorization context.
+ * Keeps the Authorization parts in their place.
  *
- * Domain is the innermost layer — it must not know about Application or Infrastructure.
- * Application sits between Domain and Infrastructure.
- * Infrastructure implements Domain interfaces (Dependency Inversion).
+ * The rules below stop each layer from reaching past the layer it is allowed to reach, so the
+ * design stays easy to change without the whole thing falling apart.
  *
  * @internal
  */
 final class AuthorizationSpecification
 {
 	/**
-	 * Domain classes must not depend on Application or Infrastructure.
+	 * Nothing in the authorization domain may reach into application or infrastructure code.
 	 */
 	public function testDomainDoesNotDependOnApplicationOrInfrastructure(): Rule
 	{
@@ -47,10 +46,9 @@ final class AuthorizationSpecification
 	}
 
 	/**
-	 * Application classes must not depend on Infrastructure classes.
+	 * Nothing in the authorization application layer may reach into infrastructure code.
 	 *
-	 * NOTE: live today — `Authorization\Application\Query` and `Application\Service` are
-	 * populated, so a violation here fails `composer analyse`.
+	 * The use cases describe what must happen, not which database or delivery method does it.
 	 */
 	public function testApplicationDoesNotDependOnInfrastructure(): Rule
 	{
@@ -64,7 +62,8 @@ final class AuthorizationSpecification
 	}
 
 	/**
-	 * All domain exception classes must extend \Exception.
+	 * Every authorization error from the domain must be a standard exception, so callers
+	 * can catch it in the usual way.
 	 */
 	public function testDomainExceptionsExtendException(): Rule
 	{
@@ -78,12 +77,11 @@ final class AuthorizationSpecification
 	}
 
 	/**
-	 * All infrastructure exception classes must extend \Exception.
+	 * Every authorization error from the infrastructure must be a standard exception, so
+	 * callers can catch it in the usual way.
 	 *
-	 * NOTE: currently **inert** — `Authorization\Infrastructure` holds only `.gitkeep`,
-	 * so this rule selects zero classes and passes vacuously. It guards nothing until the
-	 * Authorization infrastructure layer lands. Identity and Authentication have real
-	 * classes here and are genuinely enforced.
+	 * This rule does nothing for now because there are no infrastructure classes in the
+	 * authorization part yet; it will start working the moment any are added.
 	 */
 	public function testInfrastructureExceptionsExtendException(): Rule
 	{

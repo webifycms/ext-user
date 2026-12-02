@@ -14,12 +14,15 @@ declare(strict_types=1);
 namespace Webify\User\Context\Authorization\Application\Query\Role;
 
 /**
- * Query class defines the contract for a query to find all roles.
+ * Finds every role.
+ *
+ * The result is a list of read models, which are plain summaries of the roles that are safe
+ * to show in a list.
  */
 interface FindAllRolesInterface
 {
 	/**
-	 * Retrieves a collection of all Role models.
+	 * Lists every role.
 	 *
 	 * @return RoleCollection the collection containing all Role models
 	 */

@@ -17,12 +17,15 @@ use Webify\User\Context\Authentication\Domain\Exception\AuthenticationFailedExce
 use Webify\User\Domain\ValueObject\UserStatus;
 
 /**
- * Guard that ensures that the user is active.
+ * Stops an account that is not active from signing in.
+ *
+ * Without this an account that was closed, or that has not been activated yet, could still be
+ * used to sign in.
  */
 final class UserMustBeActive
 {
 	/**
-	 * Ensures that the given status meets the required conditions.
+	 * Checks that the account is active, and refuses the sign-in if it is not.
 	 *
 	 * @param UserStatus $status the status to be checked
 	 */
