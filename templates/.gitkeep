@@ -1,0 +1,9 @@
+# The folder where this extension's pages will live.
+#
+# It is empty for now because the theme draws every screen. It still has to
+# exist: git does not keep empty folders, so without this file a fresh checkout
+# has no `templates` folder and the extension's template path points at nothing.
+# The test suite checks that the folder is there.
+#
+# Pages added here are the last ones looked at, after the application's own and
+# the theme's, so a theme can always replace one of them.
